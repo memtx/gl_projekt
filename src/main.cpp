@@ -1,5 +1,7 @@
 #define GLAD_GL_IMPLEMENTATION
 
+#define STB_IMAGE_IMPLEMENTATION
+
 //Include the standard C++ headers  
 #include <stdlib.h>
 #include <stdio.h>
@@ -18,8 +20,10 @@ int main(void)
 
 	app.LoadModels();
 	app.LoadShaders();
+	app.LoadTextures();
 	app.LoadMaterials();
 	app.LoadObjects();
+
 
 	app.RunLoop();
 }

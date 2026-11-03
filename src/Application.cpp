@@ -11,7 +11,8 @@
 #include "models/sun.h"
 #include "models/moon.h"
 #include "models/clock.h"
-#include "../../dino.h"
+#include "models/dino.h"
+#include "models/plainTex.h"
 //#include "models/dino.h"
 
 #include "models/suzi_flat.h"
@@ -33,6 +34,9 @@ Application::~Application()
 		delete o;
 
 	for(auto o : scenes)
+		delete o;
+
+	for(auto o : textures)
 		delete o;
 
 	delete controlledTransform;
@@ -106,6 +110,7 @@ void Application::LoadModels()
 	models[MDL_LOGIN] = new Model(vsbLogin, sizeof(vsbLogin));
 	models[MDL_BUSHES] = new Model(bushes, sizeof(bushes));
 	models[MDL_PLAIN] = new Model(plain, sizeof(plain));
+	models[MDL_PLAIN_TEX] = new Model(plainTex, sizeof(plainTex), L_3COORD3NORMAL2UV);
 	models[MDL_SPHERE] = new Model(sphere, sizeof(sphere));
 	models[MDL_EARTH] = new Model(earth, sizeof(earth), L_3COORD3NORMAL3VERTCOLOR);
 	models[MDL_SUN] = new Model(sun, sizeof(sun), L_3COORD3NORMAL3VERTCOLOR);
@@ -118,36 +123,44 @@ void Application::LoadModels()
 
 void Application::LoadShaders()
 {
-	shaders[S_BASE_FRAG] = new Shader(GL_FRAGMENT_SHADER, "resources/1_basic.frag");
-	shaders[S_MATS_VERTEX] = new Shader(GL_VERTEX_SHADER, "resources/6_transfColorCamera.vert");
-	shaders[S_MATSNORMAL_VERTEX] = new Shader(GL_VERTEX_SHADER, "resources/6_transfNormalCamera.vert");
-	shaders[S_CLOCK_VERTEX] = new Shader(GL_VERTEX_SHADER, "resources/6_clockColorCamera.vert");
-	shaders[S_TREE_VERTEX] = new Shader(GL_VERTEX_SHADER, "resources/6_transfTreeSplit.vert");
-	shaders[S_LIGHTABLE_VERTEX] = new Shader(GL_VERTEX_SHADER, "resources/7_lightable.vert");
-	shaders[S_AMBIENT_FRAG] = new Shader(GL_FRAGMENT_SHADER, "resources/7_ambient.frag");
-	shaders[S_DIFFUSE_FRAG] = new Shader(GL_FRAGMENT_SHADER, "resources/7_diffuse.frag");
-	shaders[S_PHONG_FRAG] = new Shader(GL_FRAGMENT_SHADER, "resources/7_phong.frag");
-	shaders[S_BLINNPHONG_FRAG] = new Shader(GL_FRAGMENT_SHADER, "resources/7_blinnPhong.frag");
-	shaders[S_REFLECTOR_FRAG] = new Shader(GL_FRAGMENT_SHADER, "resources/7_reflector.frag");
-	shaders[S_BPDISTANCE_FRAG] = new Shader(GL_FRAGMENT_SHADER, "resources/8_BPAttenuation.frag");
+	shaders[S_BASE_FRAG] = 			new Shader(GL_FRAGMENT_SHADER, "resources/1_basic.frag");
+	shaders[S_MATS_VERTEX] = 		new Shader(GL_VERTEX_SHADER, "resources/6_transfColorCamera.vert");
+	shaders[S_MATSNORMAL_VERTEX] = 	new Shader(GL_VERTEX_SHADER, "resources/6_transfNormalCamera.vert");
+	shaders[S_CLOCK_VERTEX] = 		new Shader(GL_VERTEX_SHADER, "resources/6_clockColorCamera.vert");
+	shaders[S_TREE_VERTEX] = 		new Shader(GL_VERTEX_SHADER, "resources/6_transfTreeSplit.vert");
+	shaders[S_LIGHTABLE_VERTEX] = 	new Shader(GL_VERTEX_SHADER, "resources/7_lightable.vert");
+	shaders[S_AMBIENT_FRAG] = 		new Shader(GL_FRAGMENT_SHADER, "resources/7_ambient.frag");
+	shaders[S_DIFFUSE_FRAG] = 		new Shader(GL_FRAGMENT_SHADER, "resources/7_diffuse.frag");
+	shaders[S_PHONG_FRAG] = 		new Shader(GL_FRAGMENT_SHADER, "resources/7_phong.frag");
+	shaders[S_BLINNPHONG_FRAG] = 	new Shader(GL_FRAGMENT_SHADER, "resources/7_blinnPhong.frag");
+	shaders[S_REFLECTOR_FRAG] = 	new Shader(GL_FRAGMENT_SHADER, "resources/7_reflector.frag");
+	shaders[S_BPDISTANCE_FRAG] = 	new Shader(GL_FRAGMENT_SHADER, "resources/8_BPAttenuation.frag");
+	shaders[S_BPTEXTURED_FRAG] = 	new Shader(GL_FRAGMENT_SHADER, "resources/9_BPTextured.frag");
 
-	shaderPrograms[SP_FULLMATS] = new ShaderProgram(cam, 2, shaders[S_BASE_FRAG], shaders[S_MATS_VERTEX]);
+	shaderPrograms[SP_FULLMATS] = 		new ShaderProgram(cam, 2, shaders[S_BASE_FRAG], shaders[S_MATS_VERTEX]);
 	shaderPrograms[SP_FULLMATSNORMAL] = new ShaderProgram(cam, 2, shaders[S_BASE_FRAG], shaders[S_MATSNORMAL_VERTEX]);
-	shaderPrograms[SP_CLOCK] = new ShaderProgram(cam, 2, shaders[S_BPDISTANCE_FRAG], shaders[S_CLOCK_VERTEX]);
-	shaderPrograms[SP_TREESPLIT] = new ShaderProgram(cam, 2, shaders[S_BASE_FRAG], shaders[S_TREE_VERTEX]);
-	shaderPrograms[SP_AMBIENT] = new ShaderProgram(cam, 2, shaders[S_AMBIENT_FRAG], shaders[S_LIGHTABLE_VERTEX]);
-	shaderPrograms[SP_DIFFUSE] = new ShaderProgram(cam, 2, shaders[S_DIFFUSE_FRAG], shaders[S_LIGHTABLE_VERTEX]);
-	shaderPrograms[SP_PHONG] = new ShaderProgram(cam, 2, shaders[S_PHONG_FRAG], shaders[S_LIGHTABLE_VERTEX]);
-	shaderPrograms[SP_BLINNPHONG] = new ShaderProgram(cam, 2, shaders[S_BLINNPHONG_FRAG], shaders[S_LIGHTABLE_VERTEX]);
-	shaderPrograms[SP_REFLECTOR] = new ShaderProgram(cam, 2, shaders[S_REFLECTOR_FRAG], shaders[S_LIGHTABLE_VERTEX]);
-	shaderPrograms[SP_BPDISTANCE] = new ShaderProgram(cam, 2, shaders[S_BPDISTANCE_FRAG], shaders[S_LIGHTABLE_VERTEX]);
-	shaderPrograms[SP_BPTREE] =  new ShaderProgram(cam, 2, shaders[S_BPDISTANCE_FRAG], shaders[S_TREE_VERTEX]);
+	shaderPrograms[SP_CLOCK] = 			new ShaderProgram(cam, 2, shaders[S_BPDISTANCE_FRAG], shaders[S_CLOCK_VERTEX]);
+	shaderPrograms[SP_TREESPLIT] = 		new ShaderProgram(cam, 2, shaders[S_BASE_FRAG], shaders[S_TREE_VERTEX]);
+	shaderPrograms[SP_AMBIENT] = 		new ShaderProgram(cam, 2, shaders[S_AMBIENT_FRAG], shaders[S_LIGHTABLE_VERTEX]);
+	shaderPrograms[SP_DIFFUSE] = 		new ShaderProgram(cam, 2, shaders[S_DIFFUSE_FRAG], shaders[S_LIGHTABLE_VERTEX]);
+	shaderPrograms[SP_PHONG] = 			new ShaderProgram(cam, 2, shaders[S_PHONG_FRAG], shaders[S_LIGHTABLE_VERTEX]);
+	shaderPrograms[SP_BLINNPHONG] = 	new ShaderProgram(cam, 2, shaders[S_BLINNPHONG_FRAG], shaders[S_LIGHTABLE_VERTEX]);
+	shaderPrograms[SP_REFLECTOR] = 		new ShaderProgram(cam, 2, shaders[S_REFLECTOR_FRAG], shaders[S_LIGHTABLE_VERTEX]);
+	shaderPrograms[SP_BPDISTANCE] = 	new ShaderProgram(cam, 2, shaders[S_BPDISTANCE_FRAG], shaders[S_LIGHTABLE_VERTEX]);
+	shaderPrograms[SP_BPTREE] =  		new ShaderProgram(cam, 2, shaders[S_BPDISTANCE_FRAG], shaders[S_TREE_VERTEX]);
+	shaderPrograms[SP_BPTEXTURED] = 	new ShaderProgram(cam, 2, shaders[S_BPTEXTURED_FRAG], shaders[S_LIGHTABLE_VERTEX]);
 } 
+
+void Application::LoadTextures()
+{
+    stbi_set_flip_vertically_on_load(true);
+	textures[TEX_TEST] = new Texture(std::string("cattransmission.jpeg"));
+}
 
 
 void Application::LoadMaterials()
 {
-	materials[MAT_FULLBRIGHT_TEXTURED] = (new Material())
+	materials[MAT_FULLBRIGHT_VERTCOLORED] = (new Material())
 		->AddProperty("ambientStrength", 1.0f)
 		->AddProperty("objectColor", vec3(-2));
 
@@ -198,6 +211,13 @@ void Application::LoadMaterials()
 		->AddProperty("specularPower", 16)
 		->AddProperty("attenuationFactors", vec3(1,0.09, 0.332));
 
+	materials[MAT_BPTEXTURED] = (new Material())
+		->AddProperty("ambientStrength", 0.3f)
+		->AddProperty("objectColor", vec3(-4))
+		->AddProperty("specularStrength", 0.5f)
+		->AddProperty("specularPower", 16)
+		->AddProperty("attenuationFactors", vec3(1,0.09, 0.332));
+
 	//Material::defaultMat->AddProperty("ambientStrength", 1.0f);
 	//Material::defaultMat->AddProperty("objectColor", vec3(0.3f)); //-1 for default, aka purple (1,0,1)
 
@@ -225,7 +245,7 @@ void Application::LoadObjects()
 
 	for(int i=0; i<4; i++) 
 		scenes.push_back(new Scene());
-	this->rootScene = scenes[0];
+	this->rootScene = scenes[2];
 
 	scenes[0]->AddObject(new DrawableObject(models[MDL_LOGIN], shaderPrograms[SP_BPDISTANCE], DynamicTransform(DT_LINEAR_ROTATE, Transform(vec3(4,1,0)),vec3(0,0,0),72), materials[MAT_BPATTENUATION_GREEN]));
 
@@ -237,14 +257,14 @@ void Application::LoadObjects()
 	scenes[0]->AddObject(new DrawableObject(models[MDL_PLAIN], shaderPrograms[SP_BPDISTANCE], Transform(vec3(0), vec3(0), vec3(100,1,100)), materials[MAT_BPATTENUATION_GREEN]));
 
 	scenes[0]->AddObject(new DrawableObject(models[MDL_CLOCK], shaderPrograms[SP_CLOCK], Transform(vec3(1,1,1), vec3(45,45,45), vec3(0.5)), materials[MAT_BPATTENUATION]));
-	scenes[0]->AddObject(new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], controlledTransform, materials[MAT_FULLBRIGHT_TEXTURED]));
+	scenes[0]->AddObject(new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], controlledTransform, materials[MAT_FULLBRIGHT_VERTCOLORED]));
 	//scenes[0]->AddObject(new DrawableObject(models[MDL_SPHERE], shaderPrograms[SP_FULLMATSNORMAL], Transform(vec3(10,0,0))));
 	//scenes[0]->AddObject(new DrawableObject(models[MDL_SPHERE], shaderPrograms[SP_FULLMATSNORMAL], Transform(vec3(0,10,0))));
 	//scenes[0]->AddObject(new DrawableObject(models[MDL_SPHERE], shaderPrograms[SP_FULLMATSNORMAL], Transform(vec3(0,0,10))));
 
-	scenes[0]->AddObject(new DrawableObject(models[MDL_DINO], shaderPrograms[SP_BPDISTANCE], Transform(vec3(6,-3,5),vec3(0,80,0), vec3(1,8,1)),materials[MAT_BPATTENUATION_NORM] ));
+	scenes[0]->AddObject(new DrawableObject(models[MDL_DINO], shaderPrograms[SP_BPDISTANCE], Transform(vec3(6,-3,5),vec3(0,80,0), vec3(8)),materials[MAT_BPATTENUATION] ));
 
-	scenes[1]->AddObject(new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], controlledTransform, materials[MAT_FULLBRIGHT_TEXTURED]));
+	scenes[1]->AddObject(new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], controlledTransform, materials[MAT_FULLBRIGHT_VERTCOLORED]));
 	scenes[1]->AddObject(new DrawableObject(models[MDL_SUZY_FLAT], shaderPrograms[SP_PHONG], Transform(vec3(2,0,0), vec3(0,180,0)), materials[MAT_PHONG])); //right
 	scenes[1]->AddObject(new DrawableObject(models[MDL_SUZY_FLAT], shaderPrograms[SP_BPDISTANCE], Transform(vec3(-2,0,0), vec3(0,180,0)), materials[MAT_BLINNPHONG])); //left
 	scenes[1]->AddObject(new DrawableObject(models[MDL_SUZY_FLAT], shaderPrograms[SP_BLINNPHONG], Transform(vec3(0,2,0), vec3(0,90,0)), materials[MAT_BLINNPHONG])); //up
@@ -252,6 +272,7 @@ void Application::LoadObjects()
 
 	scenes[1]->AddObject(new DrawableObject(models[MDL_SPHERE], shaderPrograms[SP_PHONG], Transform(vec3(0,0,2), vec3(0,180,0)), materials[SP_PHONG]));
 
+	/*
 	DrawableObject *planets = new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], DynamicTransform(DT_LINEAR_ROTATE,Transform(vec3(0,0,0), vec3(-45,0,0), vec3(0.5)), vec3(0,0.1,0), 3600), materials[MAT_FULLBRIGHT_TEXTURED], std::vector<DrawableObject*> 
 	{ 
 		new DrawableObject(models[MDL_EARTH], shaderPrograms[SP_BLINNPHONG], DynamicTransform(DT_LINEAR_ROTATE,Transform(vec3(7,0,0), vec3(0), vec3(0.3)), vec3(0,0.2,0), 3600/2), materials[MAT_BLINNPHONG], std::vector<DrawableObject*> 
@@ -262,8 +283,10 @@ void Application::LoadObjects()
 		{
 			new DrawableObject(models[MDL_DINO], shaderPrograms[SP_BLINNPHONG], DynamicTransform(DT_LINEAR_ROTATE,Transform(), vec3(0,1,0), 360), materials[MAT_BPATTENUATION])
 		})
-	}); 
-	scenes[2]->AddObject(planets);
+	});
+	*/
+	scenes[2]->AddObject(new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], controlledTransform, materials[MAT_FULLBRIGHT_VERTCOLORED]));
+	scenes[2]->AddObject(new DrawableObject(models[MDL_PLAIN], shaderPrograms[SP_BPTEXTURED], controlledTransform, materials[MAT_BPTEXTURED]));
 } 
 
 void Application::RunLoop()

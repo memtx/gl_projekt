@@ -22,6 +22,7 @@
 #include <glm/mat4x4.hpp> // glm::mat4
 #include <glm/gtc/matrix_transform.hpp> // glm::translate, glm::rotate, glm::scale, glm::perspective
 #include <glm/gtc/type_ptr.hpp> // glm::value_ptr
+#include <stbImage/stb/stb_image.h>
 
 #include "Event.h"
 #include "Shader.h"
@@ -35,6 +36,8 @@
 #include "Camera.h"
 #include "Material.h"
 #include "MaterialProperty.h"
+#include "Texture.h"
+
 
 #include "Input.h"
 
@@ -45,6 +48,7 @@ class Transform;
 class DynamicTransform;
 class Model;
 class Camera;
+class Texture;
 
 enum AppModels
 {
@@ -53,6 +57,7 @@ enum AppModels
 	MDL_LOGIN,
 	MDL_BUSHES,
 	MDL_PLAIN,
+    MDL_PLAIN_TEX,
 	MDL_SPHERE,
     MDL_EARTH,
     MDL_SUN,
@@ -78,6 +83,7 @@ enum AppShaders
     S_BLINNPHONG_FRAG,
     S_REFLECTOR_FRAG,
     S_BPDISTANCE_FRAG,
+    S_BPTEXTURED_FRAG,
     S_COUNT 
 };
  
@@ -94,13 +100,14 @@ enum AppShaderPrograms
     SP_REFLECTOR,
     SP_BPDISTANCE,
     SP_BPTREE,
+    SP_BPTEXTURED,
     SP_COUNT
 };
 
 enum Materials
 {
     MAT_EMPTY,
-    MAT_FULLBRIGHT_TEXTURED,
+    MAT_FULLBRIGHT_VERTCOLORED,
     MAT_FULLBRIGHT_COLORED,
     MAT_DIFFUSE,
     MAT_PHONG,
@@ -109,8 +116,16 @@ enum Materials
     MAT_BPATTENUATION,
     MAT_BPATTENUATION_GREEN,
     MAT_BPATTENUATION_NORM,
+    MAT_BPTEXTURED,
     MAT_COUNT
 };
+
+enum Textures
+{
+    TEX_TEST,
+    TEX_COUNT
+};
+
 
 extern class Application
 {
@@ -119,7 +134,9 @@ private:
     std::vector<Shader*> shaders = std::vector<Shader*>(S_COUNT);
     std::vector<ShaderProgram*> shaderPrograms = std::vector<ShaderProgram*>(SP_COUNT);
     std::vector<Material*> materials = std::vector<Material*>(MAT_COUNT);
+    std::vector<Texture*> textures = std::vector<Texture*>(TEX_COUNT);
     
+
 public:
     // Pointer to the GLFW window
 	GLFWwindow *window;
@@ -140,6 +157,7 @@ public:
     void LoadShaders();
     void LoadObjects();
     void LoadMaterials();
+    void LoadTextures();
 
     void (*testCallback)();
     std::function<void()> callback_preDraw;

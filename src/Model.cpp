@@ -36,7 +36,18 @@ Model::Model(const float *data, int sizeOfData, ModelDataLayout modelDataLayout,
             glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(float), (GLvoid*)(3 * sizeof(float)));
             glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(float), (GLvoid*)(6 * sizeof(float)));
             break; 
-            
+
+        case ModelDataLayout::L_3COORD3NORMAL2UV:
+            glEnableVertexAttribArray(0); //pos 
+            glEnableVertexAttribArray(1); //normals
+            glEnableVertexAttribArray(2); //uv
+            glBindBuffer(GL_ARRAY_BUFFER, VBO);
+
+            glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (GLvoid*)0);     
+            glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (GLvoid*)(3 * sizeof(float)));
+            glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (GLvoid*)(6 * sizeof(float)));
+            break;
+
         default: 
             printf("error creating model, invalid model type!\n");
             exit(EXIT_FAILURE);

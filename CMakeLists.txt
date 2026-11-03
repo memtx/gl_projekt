@@ -54,6 +54,14 @@ else()
     message(FATAL_ERROR "Could not find GLEW include directory")
 endif()
 
+# Find the GLEW include directory
+find_path(STB_IMAGE_INCLUDE_DIR stbImage/stb/stb_image.h HINTS ${HOMEBREW_PREFIX}/include)
+if (STB_IMAGE_INCLUDE_DIR)
+    message(STATUS "Found stb_image include directory: ${STB_IMAGE_INCLUDE_DIR}")
+else()
+    message(FATAL_ERROR "Could not find stb_image include directory")
+endif()
+
 # Find the GLEW library
 find_library(GLEW_LIB NAMES GLEW glew glew32 HINTS ${HOMEBREW_PREFIX}/lib)
 if (GLEW_LIB)
@@ -103,6 +111,7 @@ add_executable(zpgproj
     src/Input.cpp
     src/Material.cpp
     src/MaterialProperty.cpp
+    src/Texture.cpp
 
 )
 
