@@ -1,7 +1,10 @@
 #pragma once
 #include "Application.h"
+#include "AbstractTexture.h"
 
-class Texture
+class AbstractTexture;
+
+class Texture : public AbstractTexture
 {
 private:
     int width, height, channels;
@@ -9,5 +12,6 @@ private:
     GLuint texID;
 
 public:
-    Texture(std::string path);
+    Texture(std::string path, GLenum activeTexture = GL_TEXTURE0);
+    void bindToTextureIndex(int index);
 };

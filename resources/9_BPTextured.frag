@@ -9,9 +9,12 @@ uniform vec3 attenuationFactors = vec3(1.0, 0.09, 0.032);
 uniform vec3 globalLightPos = vec3(0);
 uniform vec3 cameraPos = vec3(0);
 
-in vec3 vertexColor;
+
+uniform sampler2D texture0;
+
 in vec3 fragNormal;
 in vec3 fragPos;
+in vec2 texCoord;
 
 out vec4 FragColor;
 
@@ -48,14 +51,6 @@ void main()
     float att = attenuation(distance(globalLightPos,fragPos), attenuationFactors.x, attenuationFactors.y, attenuationFactors.z);
 
     if(objectColor == vec3(-1))
-        FragColor = vec4((ambient+diffuse+specular)*vec3(0.5,0.5,0.5)*att, 1);
-    else if(objectColor == vec3(-2))
-        FragColor = vec4((ambient+diffuse+specular)*vertexColor*att, 1);    
-    else if(objectColor == vec3(-3))
-        FragColor = vec4((ambient+diffuse+specular)+norm+att, 1);
-    else if(objectColor == vec3(-4))
-        FragColor = vec4(1);
-    else
-        FragColor = vec4((ambient+diffuse+specular)*objectColor*att, 1);
+        FragColor = texture(texture0, texCoord)*vec4((ambient+diffuse+specular)*att, 1);
 
 }

@@ -112,6 +112,8 @@ add_executable(zpgproj
     src/Material.cpp
     src/MaterialProperty.cpp
     src/Texture.cpp
+    src/CubeMap.cpp
+    src/AbstractTexture.h
 
 )
 

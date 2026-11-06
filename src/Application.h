@@ -36,7 +36,10 @@
 #include "Camera.h"
 #include "Material.h"
 #include "MaterialProperty.h"
+#include "AbstractTexture.h"
 #include "Texture.h"
+#include "CubeMap.h"
+
 
 
 #include "Input.h"
@@ -48,7 +51,9 @@ class Transform;
 class DynamicTransform;
 class Model;
 class Camera;
+class AbstractTexture;
 class Texture;
+class CubeMap;
 
 enum AppModels
 {
@@ -64,8 +69,18 @@ enum AppModels
     MDL_MOON,
     MDL_CLOCK,
     MDL_DINO,
+    MDL_DINO_TEX,
     MDL_SUZY_FLAT,
     MDL_SUZY_SMOOTH,
+    MDL_SHREK,
+    MDL_FIONA,
+    MDL_TOILET,
+    MDL_SKYBOX,
+    MDL_CLASSROOM,
+    MDL_WHITEBOARD,
+    MDL_DOOR,
+    MDL_DOORFRAME,
+    MDL_JOOMBA,
     MDL_COUNT 
 };
 
@@ -83,7 +98,11 @@ enum AppShaders
     S_BLINNPHONG_FRAG,
     S_REFLECTOR_FRAG,
     S_BPDISTANCE_FRAG,
+    S_AMBTEXTURED_FRAG,
     S_BPTEXTURED_FRAG,
+    S_TEXTURABLE_VERTEX,
+    S_SKYBOX_FRAG,
+    S_SKYBOX_VERTEX,
     S_COUNT 
 };
  
@@ -101,6 +120,8 @@ enum AppShaderPrograms
     SP_BPDISTANCE,
     SP_BPTREE,
     SP_BPTEXTURED,
+    SP_AMBTEXTURED,
+    SP_SKYBOX,
     SP_COUNT
 };
 
@@ -123,6 +144,15 @@ enum Materials
 enum Textures
 {
     TEX_TEST,
+    TEX_DINO_ALBEDO,
+    TEX_SHREK_ALBEDO,
+    TEX_FIONA_ALBEDO,
+    TEX_TOILET_ALBEDO,
+    TEX_CLASSROOM_ALBEDO,
+    TEX_WHITEBOARD_ALBEDO,
+    TEX_DOOR_ALBEDO,
+    TEX_SKYBOX,
+    TEX_JOOMBA_ALBEDO,
     TEX_COUNT
 };
 
@@ -134,7 +164,7 @@ private:
     std::vector<Shader*> shaders = std::vector<Shader*>(S_COUNT);
     std::vector<ShaderProgram*> shaderPrograms = std::vector<ShaderProgram*>(SP_COUNT);
     std::vector<Material*> materials = std::vector<Material*>(MAT_COUNT);
-    std::vector<Texture*> textures = std::vector<Texture*>(TEX_COUNT);
+    std::vector<AbstractTexture*> textures = std::vector<AbstractTexture*>(TEX_COUNT);
     
 
 public:

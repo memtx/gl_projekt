@@ -88,7 +88,7 @@ void ShaderProgram::OnUpdateProjection(Camera *cam)
         logger.countUniforms++;
     }
     
-    logger.Warn("projection updated");
+//    logger.Warn("projection updated");
 
 }
 
@@ -112,6 +112,17 @@ ShaderProgram::ShaderProgram(Camera *cam, int shaderCount, ...)
     globalLightPosLoc = GetVarLocation("globalLightPos");
     cameraPosLoc = GetVarLocation("cameraPos");
 
+    //set texture locations, stops when it doesn't find any new ones
+    for(int i=0; true; i++)
+    {
+        char texnameNum[20];
+        sprintf(texnameNum, "texture%d", i);
+        int texLoc = GetVarLocation(texnameNum);
+        if(texLoc == -1)
+            break;
+
+        SetInt(texLoc, i);
+    }
 
     this->camera = nullptr;
     UseCamera(cam);
@@ -135,7 +146,7 @@ bool ShaderProgram::HasTransform()
 
 void ShaderProgram::UseCamera(Camera *c)
 {
-    logger.Warn("Camera used");
+//    logger.Warn("Camera used");
     if(this->camera == nullptr)
     {
         c->viewUpdate->Subscribe(std::bind(&ShaderProgram::OnUpdateView, this, _1));

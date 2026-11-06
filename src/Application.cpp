@@ -13,12 +13,19 @@
 #include "models/clock.h"
 #include "models/dino.h"
 #include "models/plainTex.h"
-//#include "models/dino.h"
-
+#include "models/dinoTex.h"
 #include "models/suzi_flat.h"
 #include "models/suzi_smooth.h"
+#include "models/shrek.h"
+#include "models/fiona.h"
+#include "models/toilet.h"
+#include "models/joomba.h" 
+#include "../../unitCube.h"
+#include "../../SM_Door.h"
+#include "../../SM_DoorFrame.h"
+//#include "../../whiteboard.h"
+#include "../../classroom.h"
 
- 
 Application::~Application() 
 {
 	for(auto o : models)
@@ -66,7 +73,6 @@ void Application::Init(int width, int height, float fov, const char *windowName)
 		glfwTerminate();
 		exit(EXIT_FAILURE); 
 	}
-	
 
     glfwMakeContextCurrent(this->window);
 	glfwSwapInterval(0); //1 for vsync, 0 for none (or to fix lag)
@@ -117,8 +123,19 @@ void Application::LoadModels()
 	models[MDL_MOON] = new Model(moon, sizeof(moon), L_3COORD3NORMAL3VERTCOLOR);
 	models[MDL_CLOCK] = new Model(clockModel, sizeof(clockModel), L_3COORD3NORMAL3VERTCOLOR);
 	models[MDL_DINO] = new Model(dino, sizeof(dino), L_3COORD3NORMAL3VERTCOLOR);
-	models[MDL_SUZY_FLAT] = new Model(suziFlat, sizeof(suziFlat), L_3COORD3NORMAL);
+	models[MDL_DINO_TEX] = new Model(dinoTex, sizeof(dinoTex), L_3COORD3NORMAL2UV);
+	models[MDL_SUZY_FLAT] = new Model(suziFlat, sizeof(suziFlat), L_3COORD3NORMAL); 
 	models[MDL_SUZY_SMOOTH] = new Model(suziSmooth, sizeof(suziSmooth), L_3COORD3NORMAL);
+	models[MDL_SHREK] = new Model(shrek, sizeof(shrek), L_3COORD3NORMAL2UV);
+	models[MDL_FIONA] = new Model(fiona, sizeof(fiona), L_3COORD3NORMAL2UV);
+	models[MDL_TOILET] = new Model(toilet, sizeof(toilet), L_3COORD3NORMAL2UV);
+	models[MDL_JOOMBA] = new Model(joomba, sizeof(joomba), L_3COORD3NORMAL2UV);
+	models[MDL_SKYBOX] = new Model(unitCube, sizeof(unitCube), L_3COORD);
+	models[MDL_CLASSROOM] = new Model(classroom, sizeof(classroom), L_3COORD3NORMAL2UV);
+	//models[MDL_WHITEBOARD] = new Model(whiteboard, sizeof(whiteboard), L_3COORD3NORMAL2UV);
+	models[MDL_DOOR] = new Model(SM_Door, sizeof(SM_Door), L_3COORD3NORMAL2UV);
+	models[MDL_DOORFRAME] = new Model(SM_DoorFrame, sizeof(SM_DoorFrame), L_3COORD3NORMAL2UV);
+	
 }
 
 void Application::LoadShaders()
@@ -135,7 +152,11 @@ void Application::LoadShaders()
 	shaders[S_BLINNPHONG_FRAG] = 	new Shader(GL_FRAGMENT_SHADER, "resources/7_blinnPhong.frag");
 	shaders[S_REFLECTOR_FRAG] = 	new Shader(GL_FRAGMENT_SHADER, "resources/7_reflector.frag");
 	shaders[S_BPDISTANCE_FRAG] = 	new Shader(GL_FRAGMENT_SHADER, "resources/8_BPAttenuation.frag");
+	shaders[S_AMBTEXTURED_FRAG] =	new Shader(GL_FRAGMENT_SHADER, "resources/9_AmbientTextured.frag");
 	shaders[S_BPTEXTURED_FRAG] = 	new Shader(GL_FRAGMENT_SHADER, "resources/9_BPTextured.frag");
+	shaders[S_TEXTURABLE_VERTEX] = 	new Shader(GL_VERTEX_SHADER, "resources/9_texturable.vert");
+	shaders[S_SKYBOX_FRAG] = 		new Shader(GL_FRAGMENT_SHADER, "resources/9_skybox.frag");
+	shaders[S_SKYBOX_VERTEX] = 		new Shader(GL_VERTEX_SHADER, "resources/9_skybox.vert");
 
 	shaderPrograms[SP_FULLMATS] = 		new ShaderProgram(cam, 2, shaders[S_BASE_FRAG], shaders[S_MATS_VERTEX]);
 	shaderPrograms[SP_FULLMATSNORMAL] = new ShaderProgram(cam, 2, shaders[S_BASE_FRAG], shaders[S_MATSNORMAL_VERTEX]);
@@ -148,15 +169,27 @@ void Application::LoadShaders()
 	shaderPrograms[SP_REFLECTOR] = 		new ShaderProgram(cam, 2, shaders[S_REFLECTOR_FRAG], shaders[S_LIGHTABLE_VERTEX]);
 	shaderPrograms[SP_BPDISTANCE] = 	new ShaderProgram(cam, 2, shaders[S_BPDISTANCE_FRAG], shaders[S_LIGHTABLE_VERTEX]);
 	shaderPrograms[SP_BPTREE] =  		new ShaderProgram(cam, 2, shaders[S_BPDISTANCE_FRAG], shaders[S_TREE_VERTEX]);
-	shaderPrograms[SP_BPTEXTURED] = 	new ShaderProgram(cam, 2, shaders[S_BPTEXTURED_FRAG], shaders[S_LIGHTABLE_VERTEX]);
+	shaderPrograms[SP_AMBTEXTURED] = 	new ShaderProgram(cam, 2, shaders[S_AMBTEXTURED_FRAG], shaders[S_TEXTURABLE_VERTEX]);
+	shaderPrograms[SP_BPTEXTURED] = 	new ShaderProgram(cam, 2, shaders[S_BPTEXTURED_FRAG], shaders[S_TEXTURABLE_VERTEX]);
+	shaderPrograms[SP_SKYBOX] = 		new ShaderProgram(cam, 2, shaders[S_SKYBOX_FRAG], shaders[S_SKYBOX_VERTEX]);
 } 
 
 void Application::LoadTextures()
 {
-    stbi_set_flip_vertically_on_load(true);
-	textures[TEX_TEST] = new Texture(std::string("cattransmission.jpeg"));
+	//skybox potřebuje nepřevrácené textury
+	textures[TEX_SKYBOX] = new CubeMap("resources/skybox/posx.jpg","resources/skybox/negx.jpg", "resources/skybox/posy.jpg", "resources/skybox/negy.jpg", "resources/skybox/posz.jpg","resources/skybox/negz.jpg");
+	
+	stbi_set_flip_vertically_on_load(true);
+	textures[TEX_TEST] = new Texture(std::string("resources/textures/cattransmission.jpeg"));
+	textures[TEX_DINO_ALBEDO] = new Texture(std::string("resources/textures/dino_albedo.jpg"));
+	textures[TEX_SHREK_ALBEDO] = new Texture(std::string("resources/textures/shrek_albedo.png"));
+	textures[TEX_FIONA_ALBEDO] = new Texture(std::string("resources/textures/fiona_albedo.png"));	
+	textures[TEX_TOILET_ALBEDO] = new Texture(std::string("resources/textures/toilet_albedo.jpg"));
+	textures[TEX_JOOMBA_ALBEDO] = new Texture(std::string("resources/textures/joomba_albedo.png"));
+	textures[TEX_CLASSROOM_ALBEDO] = new Texture(std::string("resources/textures/classroom_albedo.png"));
+	textures[TEX_DOOR_ALBEDO] = new Texture(std::string("resources/textures/SM_door_albedo.png"));
+	textures[TEX_WHITEBOARD_ALBEDO] = new Texture(std::string("resources/textures/whiteboard_albedo.png"));
 }
-
 
 void Application::LoadMaterials()
 {
@@ -213,22 +246,17 @@ void Application::LoadMaterials()
 
 	materials[MAT_BPTEXTURED] = (new Material())
 		->AddProperty("ambientStrength", 0.3f)
-		->AddProperty("objectColor", vec3(-4))
 		->AddProperty("specularStrength", 0.5f)
 		->AddProperty("specularPower", 16)
 		->AddProperty("attenuationFactors", vec3(1,0.09, 0.332));
 
 	//Material::defaultMat->AddProperty("ambientStrength", 1.0f);
 	//Material::defaultMat->AddProperty("objectColor", vec3(0.3f)); //-1 for default, aka purple (1,0,1)
-
 }
-
 
 void Application::LoadObjects()  
 {
-	
 	//======== special transforms ===========
-
 	controlledTransform = new Transform(vec3(0,0,0), vec3(0), vec3(1));
 	controlledTransform->Scale(vec3(0.1));
 	//.Rotate(vec3(-45,0,0));  
@@ -240,9 +268,8 @@ void Application::LoadObjects()
 	};
 	controlledTransform->onChange(controlledTransform);
 
+
 	//========== objects =============
-
-
 	for(int i=0; i<4; i++) 
 		scenes.push_back(new Scene());
 	this->rootScene = scenes[2];
@@ -261,7 +288,6 @@ void Application::LoadObjects()
 	//scenes[0]->AddObject(new DrawableObject(models[MDL_SPHERE], shaderPrograms[SP_FULLMATSNORMAL], Transform(vec3(10,0,0))));
 	//scenes[0]->AddObject(new DrawableObject(models[MDL_SPHERE], shaderPrograms[SP_FULLMATSNORMAL], Transform(vec3(0,10,0))));
 	//scenes[0]->AddObject(new DrawableObject(models[MDL_SPHERE], shaderPrograms[SP_FULLMATSNORMAL], Transform(vec3(0,0,10))));
-
 	scenes[0]->AddObject(new DrawableObject(models[MDL_DINO], shaderPrograms[SP_BPDISTANCE], Transform(vec3(6,-3,5),vec3(0,80,0), vec3(8)),materials[MAT_BPATTENUATION] ));
 
 	scenes[1]->AddObject(new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], controlledTransform, materials[MAT_FULLBRIGHT_VERTCOLORED]));
@@ -285,9 +311,24 @@ void Application::LoadObjects()
 		})
 	});
 	*/
-	scenes[2]->AddObject(new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], controlledTransform, materials[MAT_FULLBRIGHT_VERTCOLORED]));
-	scenes[2]->AddObject(new DrawableObject(models[MDL_PLAIN], shaderPrograms[SP_BPTEXTURED], controlledTransform, materials[MAT_BPTEXTURED]));
-} 
+	//scenes[2]->AddObject(new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], controlledTransform, materials[MAT_FULLBRIGHT_VERTCOLORED]));
+	//scenes[2]->AddObject(new DrawableObject(models[MDL_PLAIN_TEX], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,-1,0)),  materials[MAT_BPTEXTURED], std::vector<AbstractTexture*>{textures[TEX_TEST]} ));
+	
+	
+	scenes[2]->AddObject(new DrawableObject(models[MDL_SHREK], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,1)), materials[MAT_BPTEXTURED], {textures[TEX_SHREK_ALBEDO]} ));
+	scenes[2]->AddObject(new DrawableObject(models[MDL_FIONA], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,2)), materials[MAT_BPTEXTURED], {textures[TEX_FIONA_ALBEDO]} ));
+	scenes[2]->AddObject(new DrawableObject(models[MDL_TOILET], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,3)), materials[MAT_BPTEXTURED], {textures[TEX_TOILET_ALBEDO]} ));
+	scenes[2]->AddObject(new DrawableObject(models[MDL_CLASSROOM], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,5)), materials[MAT_BPTEXTURED], {textures[TEX_CLASSROOM_ALBEDO]} ));
+	scenes[2]->AddObject(new DrawableObject(models[MDL_DOOR], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,7)), materials[MAT_BPTEXTURED], {textures[TEX_DOOR_ALBEDO]} ));
+	scenes[2]->AddObject(new DrawableObject(models[MDL_DOORFRAME], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,7)), materials[MAT_BPTEXTURED], {textures[TEX_DOOR_ALBEDO]} ));
+	//scenes[2]->AddObject(new DrawableObject(models[MDL_DOOR], shaderPrograms[SP_WHITEBOARD], Transform(vec3(0,0,8)), materials[MAT_BPTEXTURED], {textures[TEX_WHITEBOARD_ALBEDO]} ));
+
+
+	
+	scenes[2]->AddObject(new DrawableObject(models[MDL_JOOMBA], shaderPrograms[SP_BPTEXTURED], controlledTransform, materials[MAT_BPTEXTURED], {textures[TEX_JOOMBA_ALBEDO]} ));
+	scenes[2]->SetSkybox(new DrawableObject(models[MDL_SKYBOX], shaderPrograms[SP_SKYBOX], Transform(), nullptr, {textures[TEX_SKYBOX]}));
+}
+
 
 void Application::RunLoop()
 { 
@@ -303,12 +344,14 @@ void Application::RunLoop()
 		deltaTime = currentFrame - lastFrame;
 		lastFrame = currentFrame;  
 
-		
-		// Clear color and depth buffer
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		DynamicTransform::UpdateDynamicTransforms(deltaTime);
 
 		DrawableObject::ClearActiveShader();
+
+		// Clear color and depth buffer
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		rootScene->DrawSkybox();
+		glClear(GL_DEPTH_BUFFER_BIT);
 
 		input.processKeyInputs();
 
@@ -316,7 +359,7 @@ void Application::RunLoop()
             callback_preDraw();
 
         if(rootScene)
-            rootScene->DrawAll(); //recursive
+            rootScene->DrawObjects(); //recursive
          
         if(callback_postDraw) 
             callback_postDraw(); 
@@ -325,7 +368,7 @@ void Application::RunLoop()
 		glfwSwapBuffers(this->window);
 
 		glfwPollEvents();
- 
+
         // FPS counter
         frameCount++;
         

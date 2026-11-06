@@ -6,6 +6,7 @@
 
 enum ModelDataLayout
 {
+    L_3COORD,
     L_3COORD3NORMAL,
     L_3COORD3NORMAL3VERTCOLOR,
     L_3COORD3NORMAL2UV,
@@ -14,7 +15,6 @@ enum ModelDataLayout
 class Model
 {
 private:
-     
 
      GLuint VBO; //vertex buffer object, vpodstatě pointer/index na paměť ke které nemáme přístup
      GLuint VAO; //vertex array object, na parsování dat v bufferu

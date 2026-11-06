@@ -16,6 +16,12 @@ Model::Model(const float *data, int sizeOfData, ModelDataLayout modelDataLayout,
 
     switch(modelLayout)
     {
+        case ModelDataLayout::L_3COORD:
+            glEnableVertexAttribArray(0);
+            glBindBuffer(GL_ARRAY_BUFFER, VBO);
+            glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (GLvoid*)0);     
+            break;
+
         case ModelDataLayout::L_3COORD3NORMAL:
             glEnableVertexAttribArray(0); //pos  //enable vertex attributes
             glEnableVertexAttribArray(1); //normals

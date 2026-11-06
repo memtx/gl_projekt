@@ -3,6 +3,7 @@
 Scene::Scene()
 {
     objects = std::vector<DrawableObject*>();
+    skybox = nullptr;
 }
 
 Scene::~Scene()
@@ -32,7 +33,20 @@ void Scene::RemoveObject(DrawableObject *obj)
     objects.erase(GetIterator(obj));
 }
 
-void Scene::DrawAll()
+void Scene::DrawSkybox()
+{
+    if(skybox != nullptr)
+        skybox->Draw();
+}
+
+void Scene::SetSkybox(DrawableObject *sb)
+{
+    if(skybox)
+        delete skybox;
+    skybox = sb;
+}
+
+void Scene::DrawObjects()
 { 
     for(DrawableObject *obj: objects)
     { obj->Draw(); }

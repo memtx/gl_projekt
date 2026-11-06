@@ -37,16 +37,16 @@ void Input::processKeyInputs()
 		app.cam->Move(vec3(0,1,0));
 		//==============================
 	if(IsKeyPressed(GLFW_KEY_I))
-		app.controlledTransform->Translate(vec3(0,0,1));
-	
-	if(IsKeyPressed(GLFW_KEY_K))
 		app.controlledTransform->Translate(vec3(0,0,-1));
 	
+	if(IsKeyPressed(GLFW_KEY_K))
+		app.controlledTransform->Translate(vec3(0,0,1));
+	
 	if(IsKeyPressed(GLFW_KEY_J))
-		app.controlledTransform->Translate(vec3(-1,0,0));
+		app.controlledTransform->Translate(vec3(1,0,0));
 	
 	if(IsKeyPressed(GLFW_KEY_L))
-		app.controlledTransform->Translate(vec3(1,0,0));
+		app.controlledTransform->Translate(vec3(-1,0,0));
 
 	if(IsKeyPressed(GLFW_KEY_Y))
 		app.controlledTransform->Translate(vec3(0,1,0));
@@ -55,10 +55,10 @@ void Input::processKeyInputs()
 		app.controlledTransform->Translate(vec3(0,-1,0));
 
 	if(IsKeyPressed(GLFW_KEY_U))
-		app.controlledTransform->Rotate(vec3(0,20,0));
+		app.controlledTransform->Rotate(vec3(0,-3,0));
 		
 	if(IsKeyPressed(GLFW_KEY_O))
-		app.controlledTransform->Rotate(vec3(0,-20,0));
+		app.controlledTransform->Rotate(vec3(0,3,0));
 		
 	if(IsKeyPressed(GLFW_KEY_N))
 		app.controlledTransform->Scale(vec3(1.1));

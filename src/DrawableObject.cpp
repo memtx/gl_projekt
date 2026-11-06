@@ -1,6 +1,6 @@
 #include "DrawableObject.h"
 
-DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform t, Material *objectMaterial, std::vector<DrawableObject*> childrenVec)
+DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform t, Material *objectMaterial, std::vector<AbstractTexture*> textureVec, std::vector<DrawableObject*> childrenVec)
 {
     model = m;
     shaderProgram = sp;
@@ -10,6 +10,9 @@ DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform t, 
     transform = new DynamicTransform(t);
     ((DynamicTransform*)transform)->PostCopyInit();
 
+    for(AbstractTexture *t : textureVec)
+        textures.push_back(t);
+
     children = std::vector<DrawableObject*>();
     for(DrawableObject *child :childrenVec)
         AddChild(child);
@@ -17,12 +20,15 @@ DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform t, 
     nonHeapTransformShouldDelete = true;
 }
 
-DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform* t, Material *objectMaterial, std::vector<DrawableObject*> childrenVec)
+DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform* t, Material *objectMaterial, std::vector<AbstractTexture*> textureVec, std::vector<DrawableObject*> childrenVec)
 {
     model = m;
     shaderProgram = sp;
     transform = t;
     material = objectMaterial;
+
+    for(AbstractTexture *t : textureVec)
+        textures.push_back(t);
 
     children = std::vector<DrawableObject*>();
     for(DrawableObject *child :childrenVec)
@@ -31,7 +37,7 @@ DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform* t,
 
 
 //not using pointers is fine, the transform gets deleted by the destructor (scene must be non-ptr though)
-DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, Transform t, Material *objectMaterial, std::vector<DrawableObject*> childrenVec)
+DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, Transform t, Material *objectMaterial, std::vector<AbstractTexture*> textureVec, std::vector<DrawableObject*> childrenVec)
 {
     model = m;
     shaderProgram = sp;
@@ -40,6 +46,9 @@ DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, Transform t, Materia
     t.RecalculateMatrix();
     transform = new Transform(t);
 
+    for(AbstractTexture *t : textureVec)
+        textures.push_back(t);
+
     children = std::vector<DrawableObject*>();
     for(DrawableObject *child :childrenVec)
         AddChild(child);
@@ -47,12 +56,15 @@ DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, Transform t, Materia
     nonHeapTransformShouldDelete = true;
 }
 
-DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, Transform* t, Material *objectMaterial, std::vector<DrawableObject*> childrenVec)
+DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, Transform* t, Material *objectMaterial, std::vector<AbstractTexture*> textureVec, std::vector<DrawableObject*> childrenVec)
 {
     model = m;
     shaderProgram = sp;
     transform = t;
     material = objectMaterial;
+
+    for(AbstractTexture *t : textureVec)
+        textures.push_back(t);
 
     children = std::vector<DrawableObject*>();
     for(DrawableObject *child :childrenVec)
@@ -97,6 +109,10 @@ void DrawableObject::Draw() //first draw parent, then children. I guess openGL h
     shaderProgram->SetUnixTime(t);
     shaderProgram->SetTransform(transform);
     
+    for(int i=0; i<this->textures.size(); i++)
+    {
+        this->textures[i]->bindToTextureIndex(i);
+    }
     
     if(this->material != nullptr)
     {
