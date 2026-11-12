@@ -1,10 +1,27 @@
 #pragma once
 
 #include "Application.h"
+#include "CircularBuffer.h"
 
 class Application;
 
+struct RGBA
+{
+	unsigned char r;
+	unsigned char g;
+	unsigned char b;
+	unsigned char a;
+};
+
+enum InterractionMode
+{
+	IM_POINT_SELECT,
+	IM_OBJECT_DELETE,
+	IM_OBJECT_ADD
+};
+
 typedef glm::vec2 vec2;
+typedef glm::vec3 vec3;
 
 extern class Input
 {
@@ -14,6 +31,8 @@ private:
 public:
     static float sensitivity;
     static int modelIdx;
+    static InterractionMode interractionMode;
+    static CircularBuffer<vec3> clickedPoints;
 
     static void processKeyInputs();
     static bool IsKeyPressed(int GLFWKEY);

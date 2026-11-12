@@ -18,7 +18,6 @@ private:
     bool nonHeapTransformShouldDelete = false;
     static Model* activeModel;
     static ShaderProgram* activeShaderProgram;
-    static int nextAvailableID;
     int objectID;
 
     std::vector<DrawableObject*> children;
@@ -40,6 +39,10 @@ public:
     int GetChildrenCount() { return children.size(); };
     int GetID() {return objectID; }
     static void ClearActiveShader();
+
+    std::vector<int> WholeHierarchyIds();
+    void SetIdAndIncrement(int *id);
+    void SetId(int id);
 
     ~DrawableObject();
     void Draw();

@@ -1,9 +1,14 @@
 #include "Scene.h"
 
+
+
 Scene::Scene()
 {
     objects = std::vector<DrawableObject*>();
     skybox = nullptr;
+
+    availableObjectIds = std::vector<int>();
+    NextAvailableId = 0;
 }
 
 Scene::~Scene()
@@ -22,15 +27,51 @@ std::vector<DrawableObject*>::iterator Scene::GetIterator(DrawableObject* obj)
     return this->objects.end();
 }
 
-//objects pointers are deleted with the scene!
-void Scene::AddObject(DrawableObject *obj)
+/*
+objects pointers are deleted with the scene!
+id != -1 means it is a single object, and can use a single given ID
+*/
+void Scene::AddObject(DrawableObject *obj, int id)
 {
+    if(id == -1)
+        obj->SetIdAndIncrement(&NextAvailableId);
+    else
+        obj->SetId(id);
+
     objects.push_back(obj);
 }
 
-void Scene::RemoveObject(DrawableObject *obj)
+void Scene::DeleteObject(int id)
 {
+    //todo: could use binary search
+    DrawableObject *obj = nullptr;
+    for(int i=0; i<objects.size(); i++)
+        if(objects[i]->GetID() > id)
+        {
+            obj = objects[i-1];
+            break;
+        }
+    if(objects.back()->GetID() == id)
+        obj = objects.back();
+
+    if(skybox->GetID() == id)
+    {
+        availableObjectIds.push_back(id);
+        delete skybox;
+        skybox = nullptr;
+        return;
+    }
+    if(obj == nullptr)
+    {
+        logger.FatalError("deleting unavailable object!");
+        return;
+    }
+
+    for(int id : obj->WholeHierarchyIds())
+        availableObjectIds.push_back(id);
+
     objects.erase(GetIterator(obj));
+    delete obj;
 }
 
 void Scene::DrawSkybox()
@@ -42,8 +83,13 @@ void Scene::DrawSkybox()
 void Scene::SetSkybox(DrawableObject *sb)
 {
     if(skybox)
+    {
+        availableObjectIds.push_back(skybox->GetID());
         delete skybox;
+    }
     skybox = sb;
+
+    skybox->SetId(GetNextAvailableId());
 }
 
 void Scene::DrawObjects()
@@ -51,3 +97,19 @@ void Scene::DrawObjects()
     for(DrawableObject *obj: objects)
     { obj->Draw(); }
 } 
+
+int Scene::GetNextAvailableId()
+{
+    if(availableObjectIds.size() > 0)
+    {
+        int id = availableObjectIds.back();
+        availableObjectIds.pop_back();
+        return id;
+    }
+    else
+    {
+        int id = NextAvailableId;
+        NextAvailableId++;
+        return id;
+    }
+}

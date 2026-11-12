@@ -2,17 +2,13 @@
 
 Application app;
 
-struct RGBA
-{
-	unsigned char r;
-	unsigned char g;
-	unsigned char b;
-	unsigned char a;
-};
+InterractionMode Input::interractionMode = IM_POINT_SELECT;
+CircularBuffer<vec3> Input::clickedPoints = CircularBuffer<vec3>(5);
 
 vec2 Input::prevCursor = vec2(-1);
 float Input::sensitivity = 0.05;
-int Input::modelIdx = 0;
+int Input::modelIdx = MDL_JOOMBA;
+
 
 
 bool Input::IsKeyPressed(int GLFWKEY)
@@ -20,7 +16,7 @@ bool Input::IsKeyPressed(int GLFWKEY)
 	return glfwGetKey(app.window, GLFWKEY);
 }
 
-void Input::processKeyInputs()
+void Input::processKeyInputs() //every frame, checks if held
 {
 	if(IsKeyPressed(GLFW_KEY_ESCAPE))
 		glfwSetWindowShouldClose(app.window, GL_TRUE);
@@ -74,6 +70,29 @@ void Input::processKeyInputs()
 		app.controlledTransform->Scale(vec3(1/1.1));
 
 		//==========================
+}
+
+void Input::keypress_callback(GLFWwindow *window, int key, int scancode, int action, int mods)
+{
+
+	printf("key_callback [%c (%d),%d,%d,%d] \n", key, key, scancode, action, mods);
+	//============
+
+	if(IsKeyPressed(GLFW_KEY_KP_ADD))
+	{
+		app.globalLightIntensity *= 1.1;
+		app.SetGlobalLightIntensity(app.globalLightIntensity);
+		printf("light increased\n");
+	}
+
+	if(IsKeyPressed(GLFW_KEY_KP_SUBTRACT))
+	{
+		app.globalLightIntensity *= 1/1.1;
+		app.SetGlobalLightIntensity(app.globalLightIntensity);
+		printf("light lowered\n");
+	}
+
+	//============
 
 	if(IsKeyPressed(GLFW_KEY_1))
 	{
@@ -100,26 +119,6 @@ void Input::processKeyInputs()
 	}
 	//========================
 
-	if(IsKeyPressed(GLFW_KEY_KP_ADD))
-	{
-		app.globalLightIntensity *= 1.1;
-		app.SetGlobalLightIntensity(app.globalLightIntensity);
-		printf("light increased\n");
-	}
-
-	if(IsKeyPressed(GLFW_KEY_KP_SUBTRACT))
-	{
-		app.globalLightIntensity *= 1/1.1;
-		app.SetGlobalLightIntensity(app.globalLightIntensity);
-		printf("light lowered\n");
-	}
-}
-
-void Input::keypress_callback(GLFWwindow *window, int key, int scancode, int action, int mods)
-{
-
-	printf("key_callback [%c (%d),%d,%d,%d] \n", key, key, scancode, action, mods);
-
 	if(IsKeyPressed(GLFW_KEY_KP_7))
 	{
 		Input::modelIdx++;
@@ -137,36 +136,74 @@ void Input::keypress_callback(GLFWwindow *window, int key, int scancode, int act
 	
 		logger.Info("model placement index: %d", Input::modelIdx);
 	}
+	//========
+	if(IsKeyPressed(GLFW_KEY_KP_9))
+	{
+		Input::interractionMode = IM_POINT_SELECT;
+		logger.Info("Mode: SELECT");
+	}
+
+	if(IsKeyPressed(GLFW_KEY_KP_6))
+	{
+		Input::interractionMode = IM_OBJECT_ADD;
+		logger.Info("Mode: ADD");
+	}
+
+	if(IsKeyPressed(GLFW_KEY_KP_3))
+	{
+		Input::interractionMode = IM_OBJECT_DELETE;
+		logger.Info("Mode: DELETE");
+	}
+
+
 }
 
 void Input::button_callback(GLFWwindow *window, int button, int action, int mode){
 	double x, y;
 	glfwGetCursorPos(window, &x, &y);
+	double reversedY = app.cam->GetAspectRatio().y - y;
 
 	if (action == GLFW_PRESS)
 	{
+		RGBA color;
+		float depth;
+		int objectID;
+
+		glReadPixels (x , reversedY, 1 ,1 , GL_RGBA, GL_UNSIGNED_BYTE ,&color);
+		glReadPixels (x , reversedY, 1 ,1 , GL_DEPTH_COMPONENT , GL_FLOAT ,&depth);
+		glReadPixels (x , reversedY, 1 ,1 , GL_STENCIL_INDEX, GL_UNSIGNED_INT ,&objectID);
+		
 		printf("button_callback [%d,%d,%d]\n", button, action, mode);
 		
 		if(button == GLFW_MOUSE_BUTTON_1)
 		{
-			if(glfwGetMouseButton(app.window, GLFW_MOUSE_BUTTON_2) == GLFW_RELEASE)
+
+			vec3 coords = app.Unproject(vec3(x,reversedY,depth));	
+			logger.Info("RGBA: %d/%d/%d/(%d) | depth: %f | obj id: %d | pos: %.3f/%.3f/%.3f", color.r, color.g, color.b,color.a, depth, objectID, coords.x, coords.y, coords.z);
+					
+			switch(Input::interractionMode)
 			{
-				double reversedY = app.cam->GetAspectRatio().y - y;
+				case InterractionMode::IM_POINT_SELECT:
+				{
+					clickedPoints.Add(coords);
+					logger.Info("Saved a point on (%.3f,%.3f,%.3f)", coords.x, coords.y, coords.z);
 
-				RGBA color;
-				float depth;
-				int objectID;
+					//std::vector<vec3> pts = clickedPoints.GetLatest(2);
+					//logger.Info("last 2 points: (%.3f,%.3f,%.3f), (%.3f,%.3f,%.3f)", pts[0].x, pts[0].y, pts[0].z, pts[1].x,pts[1].y, pts[1].z);
+					break;
+				}
+				case InterractionMode::IM_OBJECT_ADD:
+				{
+					app.AddObjectExternally(modelIdx,AppShaderPrograms::SP_BPTEXTURED, Transform(coords), Materials::MAT_BPTEXTURED);
 
-				glReadPixels (x , reversedY, 1 ,1 , GL_RGBA, GL_UNSIGNED_BYTE ,&color);
-				glReadPixels (x , reversedY, 1 ,1 , GL_DEPTH_COMPONENT , GL_FLOAT ,&depth);
-				glReadPixels (x , reversedY, 1 ,1 , GL_STENCIL_INDEX, GL_UNSIGNED_INT ,&objectID);
+					logger.Info("RGBA: %d/%d/%d/(%d) | depth: %f | obj id: %d | pos: %.3f/%.3f/%.3f", color.r, color.g, color.b,color.a, depth, objectID, coords.x, coords.y, coords.z);
+					break;
+				}
 				
-				vec3 coords = app.Unproject(vec3(x,reversedY,depth));
-				
-				app.AddObjectExternally(modelIdx,AppShaderPrograms::SP_BPTEXTURED, Transform(coords), Materials::MAT_BPTEXTURED);
-
-
-				logger.Info("RGBA: %d/%d/%d/(%d) | depth: %f | obj id: %d | pos: %.3f/%.3f/%.3f", color.r, color.g, color.b,color.a, depth, objectID, coords.x, coords.y, coords.z);
+				case InterractionMode::IM_OBJECT_DELETE:
+					app.RemoveObjectExternally(objectID);
+					break;
+						
 			}
 		}
 

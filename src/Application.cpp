@@ -425,5 +425,11 @@ vec3 Application::Unproject(vec3 pos)
 
 void Application::AddObjectExternally(int modelIdx, int spIdx, Transform t, int materialIdx)
 {
-	this->rootScene->AddObject(new DrawableObject(models[modelIdx], shaderPrograms[spIdx], t, materials[materialIdx]));
+	int id = this->rootScene->GetNextAvailableId();
+	this->rootScene->AddObject(new DrawableObject(models[modelIdx], shaderPrograms[spIdx], t, materials[materialIdx]), id);
+}
+
+void Application::RemoveObjectExternally(int objectId)
+{
+	this->rootScene->DeleteObject(objectId);
 }
