@@ -231,7 +231,8 @@ MaterialProperty ShaderProgram::GetMaterialProperty(std::string name, MatDatType
 
 void ShaderProgram::ApplyMaterial(Material *mat)
 {
-    if(this->lastUsedMaterial != mat && mat != nullptr)
+    if(true)
+    //if(this->lastUsedMaterial != mat && mat != nullptr)
     {
         this->lastUsedMaterial = mat;
         
@@ -247,7 +248,7 @@ void ShaderProgram::ApplyMaterial(Material *mat)
             //TODO: check if shaderProgram has values, 
 
             MaterialProperty prop = val.second;
-            if(prop.loc < 0)
+            if(prop.loc == -1)
             {
                 if(prop.loc == -1)
                     logger.Warn("Property not found (-1)");

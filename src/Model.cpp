@@ -1,8 +1,9 @@
 #include "Model.h"
 
-Model::Model(const float *data, int sizeOfData, ModelDataLayout modelDataLayout, GLenum drawType) 
+Model::Model(const float *data, int sizeOfData, ModelDataLayout modelDataLayout, std::vector<AbstractTexture*> texs, GLenum drawType) 
  : gl_drawType(drawType), modelLayout(modelDataLayout), dataSize(sizeOfData)
 {
+    textures = std::vector<AbstractTexture*>(texs);
 
 	//vertex buffer object (VBO)
 	glGenBuffers(1, &VBO); // generate the VBO

@@ -2,22 +2,47 @@
 
 Log logger;
 
-void Log::Warn(const char *msg, char *extra)
+void Log::Info(const char *format, ...)
 {
-    if(extra == nullptr)
-        printf("WARNING: %s (%s)\n", msg, "");
-    else
-        printf("WARNING: %s (%s)\n", msg, extra);
+    char l_buf[ 4096 ];
+    va_list l_arg;
+    va_start( l_arg, format );
+
+    vsnprintf( l_buf, sizeof( l_buf ), format, l_arg );
+
+    va_end( l_arg );
+
+    printf("Info: %s\n", l_buf);
 
 }
 
-void Log::FatalError(const char *msg, char *extra)
+void Log::Warn(const char *format, ...)
 {
-    if(extra == nullptr)
-        printf("ERROR: %s (%s)\n", msg, "");
-    else
-        printf("ERROR: %s (%s)\n", msg, extra);
-        
+    char l_buf[ 4096 ];
+    va_list l_arg;
+    va_start( l_arg, format );
+
+    vsnprintf( l_buf, sizeof( l_buf ), format, l_arg );
+
+    va_end( l_arg );
+
+    printf("WARNING: %s\n", l_buf);
+
+}
+
+
+void Log::FatalError(const char *format, ...)
+{
+    char l_buf[ 4096 ];
+    va_list l_arg;
+    va_start( l_arg, format );
+
+    vsnprintf( l_buf, sizeof( l_buf ), format, l_arg );
+
+    va_end( l_arg );
+
+    printf("ERROR: %s\n", l_buf);
+
     exit(-1);
 }
 

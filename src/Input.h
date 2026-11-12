@@ -13,6 +13,7 @@ private:
 
 public:
     static float sensitivity;
+    static int modelIdx;
 
     static void processKeyInputs();
     static bool IsKeyPressed(int GLFWKEY);

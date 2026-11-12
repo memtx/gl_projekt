@@ -7,8 +7,9 @@ extern class Log
 private:
 
 public:
-    void Warn(const char *msg, char *extra = nullptr);
-    void FatalError(const char *msg, char *extra = nullptr);
+    void Info(const char *format, ...);
+    void Warn(const char *format, ...);
+    void FatalError(const char *format, ...);
 
     void ResetPerFrameCounters();
     void PrintCounters();

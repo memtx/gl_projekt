@@ -1,17 +1,19 @@
 #include "DrawableObject.h"
 
-DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform t, Material *objectMaterial, std::vector<AbstractTexture*> textureVec, std::vector<DrawableObject*> childrenVec)
+int DrawableObject::nextAvailableID = 0;
+
+DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform t, Material *objectMaterial, std::vector<DrawableObject*> childrenVec)
 {
     model = m;
     shaderProgram = sp;
     material = objectMaterial;
 
+    objectID = nextAvailableID;
+    nextAvailableID++;
+
     //t.RecalculateMatrix();
     transform = new DynamicTransform(t);
     ((DynamicTransform*)transform)->PostCopyInit();
-
-    for(AbstractTexture *t : textureVec)
-        textures.push_back(t);
 
     children = std::vector<DrawableObject*>();
     for(DrawableObject *child :childrenVec)
@@ -20,15 +22,15 @@ DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform t, 
     nonHeapTransformShouldDelete = true;
 }
 
-DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform* t, Material *objectMaterial, std::vector<AbstractTexture*> textureVec, std::vector<DrawableObject*> childrenVec)
+DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform* t, Material *objectMaterial, std::vector<DrawableObject*> childrenVec)
 {
     model = m;
     shaderProgram = sp;
     transform = t;
     material = objectMaterial;
 
-    for(AbstractTexture *t : textureVec)
-        textures.push_back(t);
+    objectID = nextAvailableID;
+    nextAvailableID++;
 
     children = std::vector<DrawableObject*>();
     for(DrawableObject *child :childrenVec)
@@ -37,17 +39,17 @@ DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform* t,
 
 
 //not using pointers is fine, the transform gets deleted by the destructor (scene must be non-ptr though)
-DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, Transform t, Material *objectMaterial, std::vector<AbstractTexture*> textureVec, std::vector<DrawableObject*> childrenVec)
+DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, Transform t, Material *objectMaterial, std::vector<DrawableObject*> childrenVec)
 {
     model = m;
     shaderProgram = sp;
     material = objectMaterial;
     
+    objectID = nextAvailableID;
+    nextAvailableID++;
+
     t.RecalculateMatrix();
     transform = new Transform(t);
-
-    for(AbstractTexture *t : textureVec)
-        textures.push_back(t);
 
     children = std::vector<DrawableObject*>();
     for(DrawableObject *child :childrenVec)
@@ -56,15 +58,15 @@ DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, Transform t, Materia
     nonHeapTransformShouldDelete = true;
 }
 
-DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, Transform* t, Material *objectMaterial, std::vector<AbstractTexture*> textureVec, std::vector<DrawableObject*> childrenVec)
+DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, Transform* t, Material *objectMaterial, std::vector<DrawableObject*> childrenVec)
 {
     model = m;
     shaderProgram = sp;
     transform = t;
     material = objectMaterial;
 
-    for(AbstractTexture *t : textureVec)
-        textures.push_back(t);
+    objectID = nextAvailableID;
+    nextAvailableID++;
 
     children = std::vector<DrawableObject*>();
     for(DrawableObject *child :childrenVec)
@@ -109,17 +111,10 @@ void DrawableObject::Draw() //first draw parent, then children. I guess openGL h
     shaderProgram->SetUnixTime(t);
     shaderProgram->SetTransform(transform);
     
-    for(int i=0; i<this->textures.size(); i++)
-    {
-        this->textures[i]->bindToTextureIndex(i);
-    }
-    
     if(this->material != nullptr)
     {
         activeShaderProgram->ApplyMaterial(this->material);
     }
-    else
-        activeShaderProgram->ApplyMaterial(this->material);
     
 
     if(activeModel != model && model)
@@ -131,7 +126,15 @@ void DrawableObject::Draw() //first draw parent, then children. I guess openGL h
 
     if(model)
     {
+
+        for(int i=0; i<model->textures.size(); i++)
+        {
+            model->textures[i]->bindToTextureIndex(i);
+        }
+    
+
         logger.countDraws++;
+        glStencilFunc ( GL_ALWAYS , this->GetID(), 0xFF );
         glDrawArrays(activeModel->gl_drawType,0, activeModel->dataSize);
         //případně někdy dát pro optimalizaci drawElements() //místo formátu 3 vertexů == trojúhelník, je rozdělený na indexy a vrcholy
     }

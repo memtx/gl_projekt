@@ -3,6 +3,9 @@
 #include <string>
 
 #include "Application.h"
+#include "AbstractTexture.h"
+
+class AbstractTexture;
 
 enum ModelDataLayout
 {
@@ -22,8 +25,9 @@ public:
     const GLenum gl_drawType;
     const ModelDataLayout modelLayout;
     const size_t dataSize;
+    std::vector<AbstractTexture*> textures;
 
-    Model(const float *data, int sizeOfData, ModelDataLayout modelDataLayout = ModelDataLayout::L_3COORD3NORMAL, GLenum gl_drawType = GL_TRIANGLES);
+    Model(const float *data, int sizeOfData, ModelDataLayout modelDataLayout = ModelDataLayout::L_3COORD3NORMAL, std::vector<AbstractTexture*> textures = std::vector<AbstractTexture*>(),GLenum gl_drawType = GL_TRIANGLES);
     void bindVAO();
     static void unbindVAO();
 };

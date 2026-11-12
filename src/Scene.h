@@ -15,6 +15,7 @@ private:
 
     std::vector<Scene*>::iterator GetIterator(Scene* child);
     std::vector<DrawableObject*>::iterator GetIterator(DrawableObject* obj);
+    
 public:
     Scene();
     ~Scene();

@@ -18,24 +18,27 @@ private:
     bool nonHeapTransformShouldDelete = false;
     static Model* activeModel;
     static ShaderProgram* activeShaderProgram;
+    static int nextAvailableID;
+    int objectID;
 
     std::vector<DrawableObject*> children;
-    std::vector<AbstractTexture*> textures;
+
+    
 public:
     ShaderProgram *shaderProgram;  
     Model *model;
     Transform *transform;
     Material *material;
 
-    DrawableObject(Model *model, ShaderProgram *shaderProgram, DynamicTransform dynTransform, Material *material = nullptr, std::vector<AbstractTexture*> textures = std::vector<AbstractTexture*>(), std::vector<DrawableObject*> children = std::vector<DrawableObject*>());
-    DrawableObject(Model *model, ShaderProgram *shaderProgram, DynamicTransform* dynTransform, Material *material = nullptr, std::vector<AbstractTexture*> textures = std::vector<AbstractTexture*>(), std::vector<DrawableObject*> children = std::vector<DrawableObject*>());
-    DrawableObject(Model *model, ShaderProgram *shaderProgram, Transform *transform = nullptr, Material *material = nullptr, std::vector<AbstractTexture*> textures = std::vector<AbstractTexture*>(), std::vector<DrawableObject*> children = std::vector<DrawableObject*>());
-    DrawableObject(Model *model, ShaderProgram *shaderProgram, Transform transform = Transform(), Material *material = nullptr, std::vector<AbstractTexture*> textures = std::vector<AbstractTexture*>(), std::vector<DrawableObject*> children = std::vector<DrawableObject*>());
+    DrawableObject(Model *model, ShaderProgram *shaderProgram, DynamicTransform dynTransform, Material *material = nullptr, std::vector<DrawableObject*> children = std::vector<DrawableObject*>());
+    DrawableObject(Model *model, ShaderProgram *shaderProgram, DynamicTransform* dynTransform, Material *material = nullptr, std::vector<DrawableObject*> children = std::vector<DrawableObject*>());
+    DrawableObject(Model *model, ShaderProgram *shaderProgram, Transform *transform = nullptr, Material *material = nullptr, std::vector<DrawableObject*> children = std::vector<DrawableObject*>());
+    DrawableObject(Model *model, ShaderProgram *shaderProgram, Transform transform = Transform(), Material *material = nullptr,std::vector<DrawableObject*> children = std::vector<DrawableObject*>());
 
     void AddChild(DrawableObject *child);
     void RemoveChild(DrawableObject *child);
     int GetChildrenCount() { return children.size(); };
-
+    int GetID() {return objectID; }
     static void ClearActiveShader();
 
     ~DrawableObject();

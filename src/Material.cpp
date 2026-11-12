@@ -14,6 +14,20 @@ Material* Material::AddProperty(std::string name, MaterialProperty prop)
     return this;
 };
 
+Material* Material::SetProperty(std::string name, MaterialProperty prop)
+{
+    if(values.contains(name))
+    {
+        prop.loc = values.at(name).loc;
+        values.insert_or_assign(name, prop );
+        logger.Warn("property changed");
+    }
+    else
+        logger.Warn("couldnt set property");
+
+    return this;
+}
+
 //=========
 
 Material* Material::AddProperty(std::string name, int val)
@@ -40,7 +54,33 @@ Material* Material::AddProperty(std::string name, vec3 val)
     AddProperty(name, MaterialProperty(MatDatTypes::VEC3_PROP, dt)); 
     return this;
 }
+//===
 
+Material* Material::SetProperty(std::string name, int val)
+{ 
+    MaterialProperty::Data dt = MaterialProperty::Data();
+    dt.int_data = val; 
+    SetProperty(name, MaterialProperty(MatDatTypes::INT_PROP, dt)); 
+    return this;
+}
+
+Material* Material::SetProperty(std::string name, float val)
+{
+    MaterialProperty::Data dt = MaterialProperty::Data();
+    dt.float_data = val; 
+    SetProperty(name, MaterialProperty(MatDatTypes::FLOAT_PROP, dt)); 
+    return this;
+}
+
+Material* Material::SetProperty(std::string name, vec3 val)
+{ 
+    MaterialProperty::Data dt = MaterialProperty::Data(); 
+    dt.vec3_data = val;
+
+    SetProperty(name, MaterialProperty(MatDatTypes::VEC3_PROP, dt)); 
+    return this;
+}
+//=====
 
 Material* Material::RemoveProperty(std::string name)
 {

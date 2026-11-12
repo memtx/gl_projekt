@@ -20,11 +20,11 @@
 #include "models/fiona.h"
 #include "models/toilet.h"
 #include "models/joomba.h" 
-#include "../../unitCube.h"
-#include "../../SM_Door.h"
-#include "../../SM_DoorFrame.h"
-//#include "../../whiteboard.h"
-#include "../../classroom.h"
+#include "models/unitCube.h"
+#include "models/SM_Door.h"
+#include "models/SM_DoorFrame.h"
+#include "models/whiteboard.h"
+#include "models/classroom.h"
 
 Application::~Application() 
 {
@@ -66,6 +66,7 @@ void Application::Init(int width, int height, float fov, const char *windowName)
 	glfwWindowHint(GLFW_OPENGL_PROFILE, 
 	GLFW_OPENGL_CORE_PROFILE);  //*/
 	this->cam = new Camera(vec3(0,5,0), vec3(0), vec2(width, height), 60.0f);
+	glfwWindowHint(GLFW_SAMPLES, 4);
 
 	this->window = glfwCreateWindow(cam->GetAspectRatio().x, cam->GetAspectRatio().y, windowName, NULL, NULL);
 	if (!this->window)
@@ -95,8 +96,12 @@ void Application::Init(int width, int height, float fov, const char *windowName)
 	printf("Using GLFW %i.%i.%i\n", major, minor, revision);
  
     glEnable(GL_DEPTH_TEST);
+	glEnable(GL_MULTISAMPLE);
+	glEnable(GL_STENCIL_TEST);
+	glStencilOp ( GL_KEEP , GL_KEEP , GL_REPLACE );
 
 	//==== APP INIT ====
+	globalLightIntensity = 1;
 
 	srand(time(NULL));
     rootScene = nullptr;
@@ -116,25 +121,25 @@ void Application::LoadModels()
 	models[MDL_LOGIN] = new Model(vsbLogin, sizeof(vsbLogin));
 	models[MDL_BUSHES] = new Model(bushes, sizeof(bushes));
 	models[MDL_PLAIN] = new Model(plain, sizeof(plain));
-	models[MDL_PLAIN_TEX] = new Model(plainTex, sizeof(plainTex), L_3COORD3NORMAL2UV);
+	models[MDL_PLAIN_TEX] = new Model(plainTex, sizeof(plainTex), L_3COORD3NORMAL2UV, {textures[TEX_TEST]});
 	models[MDL_SPHERE] = new Model(sphere, sizeof(sphere));
 	models[MDL_EARTH] = new Model(earth, sizeof(earth), L_3COORD3NORMAL3VERTCOLOR);
 	models[MDL_SUN] = new Model(sun, sizeof(sun), L_3COORD3NORMAL3VERTCOLOR);
 	models[MDL_MOON] = new Model(moon, sizeof(moon), L_3COORD3NORMAL3VERTCOLOR);
 	models[MDL_CLOCK] = new Model(clockModel, sizeof(clockModel), L_3COORD3NORMAL3VERTCOLOR);
 	models[MDL_DINO] = new Model(dino, sizeof(dino), L_3COORD3NORMAL3VERTCOLOR);
-	models[MDL_DINO_TEX] = new Model(dinoTex, sizeof(dinoTex), L_3COORD3NORMAL2UV);
+	models[MDL_DINO_TEX] = new Model(dinoTex, sizeof(dinoTex), L_3COORD3NORMAL2UV, {textures[TEX_DINO_ALBEDO]});
 	models[MDL_SUZY_FLAT] = new Model(suziFlat, sizeof(suziFlat), L_3COORD3NORMAL); 
 	models[MDL_SUZY_SMOOTH] = new Model(suziSmooth, sizeof(suziSmooth), L_3COORD3NORMAL);
-	models[MDL_SHREK] = new Model(shrek, sizeof(shrek), L_3COORD3NORMAL2UV);
-	models[MDL_FIONA] = new Model(fiona, sizeof(fiona), L_3COORD3NORMAL2UV);
-	models[MDL_TOILET] = new Model(toilet, sizeof(toilet), L_3COORD3NORMAL2UV);
-	models[MDL_JOOMBA] = new Model(joomba, sizeof(joomba), L_3COORD3NORMAL2UV);
-	models[MDL_SKYBOX] = new Model(unitCube, sizeof(unitCube), L_3COORD);
-	models[MDL_CLASSROOM] = new Model(classroom, sizeof(classroom), L_3COORD3NORMAL2UV);
-	//models[MDL_WHITEBOARD] = new Model(whiteboard, sizeof(whiteboard), L_3COORD3NORMAL2UV);
-	models[MDL_DOOR] = new Model(SM_Door, sizeof(SM_Door), L_3COORD3NORMAL2UV);
-	models[MDL_DOORFRAME] = new Model(SM_DoorFrame, sizeof(SM_DoorFrame), L_3COORD3NORMAL2UV);
+	models[MDL_SHREK] = new Model(shrek, sizeof(shrek), L_3COORD3NORMAL2UV, {textures[TEX_SHREK_ALBEDO]});
+	models[MDL_FIONA] = new Model(fiona, sizeof(fiona), L_3COORD3NORMAL2UV, {textures[TEX_FIONA_ALBEDO]});
+	models[MDL_TOILET] = new Model(toilet, sizeof(toilet), L_3COORD3NORMAL2UV, {textures[TEX_TOILET_ALBEDO]});
+	models[MDL_JOOMBA] = new Model(joomba, sizeof(joomba), L_3COORD3NORMAL2UV, {textures[TEX_JOOMBA_ALBEDO]});
+	models[MDL_SKYBOX] = new Model(unitCube, sizeof(unitCube), L_3COORD, {textures[TEX_SKYBOX]});
+	models[MDL_CLASSROOM] = new Model(classroom, sizeof(classroom), L_3COORD3NORMAL2UV, {textures[TEX_CLASSROOM_ALBEDO]});
+	models[MDL_WHITEBOARD] = new Model(whiteboard, sizeof(whiteboard), L_3COORD3NORMAL2UV, {textures[TEX_WHITEBOARD_ALBEDO]});
+	models[MDL_DOOR] = new Model(SM_Door, sizeof(SM_Door), L_3COORD3NORMAL2UV, {textures[TEX_DOOR_ALBEDO]});
+	models[MDL_DOORFRAME] = new Model(SM_DoorFrame, sizeof(SM_DoorFrame), L_3COORD3NORMAL2UV, {textures[TEX_DOOR_ALBEDO]});
 	
 }
 
@@ -188,7 +193,7 @@ void Application::LoadTextures()
 	textures[TEX_JOOMBA_ALBEDO] = new Texture(std::string("resources/textures/joomba_albedo.png"));
 	textures[TEX_CLASSROOM_ALBEDO] = new Texture(std::string("resources/textures/classroom_albedo.png"));
 	textures[TEX_DOOR_ALBEDO] = new Texture(std::string("resources/textures/SM_door_albedo.png"));
-	textures[TEX_WHITEBOARD_ALBEDO] = new Texture(std::string("resources/textures/whiteboard_albedo.png"));
+	textures[TEX_WHITEBOARD_ALBEDO] = new Texture(std::string("resources/textures/whiteboard_text.png"));
 }
 
 void Application::LoadMaterials()
@@ -250,29 +255,51 @@ void Application::LoadMaterials()
 		->AddProperty("specularPower", 16)
 		->AddProperty("attenuationFactors", vec3(1,0.09, 0.332));
 
+
+	materials[MAT_BPTEXTURED]
+		->SetProperty("attenuationFactors", vec3(0.1635, 0.0147, 0.0542))
+		->AddProperty("specularStrength", 0.05f);
 	//Material::defaultMat->AddProperty("ambientStrength", 1.0f);
 	//Material::defaultMat->AddProperty("objectColor", vec3(0.3f)); //-1 for default, aka purple (1,0,1)
+}
+
+//for tweaks only
+void Application::SetGlobalLightIntensity(float intensity)
+{
+	//logger.Info("setting attenuation to [%f,%f,%f]", 1*intensity,0.09*intensity,0.332*intensity);
+	logger.Info("setting spec strength to %f", intensity);
+	
+	for(Material* m : materials)
+	{
+		if(m)
+			//m->SetProperty("attenuationFactors", vec3(1*intensity,0.09*intensity,0.332*intensity));
+			m->SetProperty("specularStrength", intensity);
+	}
 }
 
 void Application::LoadObjects()  
 {
 	//======== special transforms ===========
-	controlledTransform = new Transform(vec3(0,0,0), vec3(0), vec3(1));
-	controlledTransform->Scale(vec3(0.1));
+	controlledTransform = new Transform(vec3(0,2,4), vec3(0), vec3(1));
+	//controlledTransform->Scale(vec3(0.1));
 	//.Rotate(vec3(-45,0,0));  
+
+	for(auto sp : app.shaderPrograms)
+		sp->SetGlobalLightPos(Transform(vec3(0,2,4)).GetPos()); 
+
 	
 	controlledTransform->onChange = [](Transform* t)
-	{ 
-		for(auto sp : app.shaderPrograms)
-			sp->SetGlobalLightPos(t->GetPos()); 
+	{
+		logger.Info("ct pos: [%f, %f, %f]", t->GetPos().x, t->GetPos().y, t->GetPos().z); 
 	};
+	
 	controlledTransform->onChange(controlledTransform);
-
+	
 
 	//========== objects =============
 	for(int i=0; i<4; i++) 
 		scenes.push_back(new Scene());
-	this->rootScene = scenes[2];
+	this->rootScene = scenes[3];
 
 	scenes[0]->AddObject(new DrawableObject(models[MDL_LOGIN], shaderPrograms[SP_BPDISTANCE], DynamicTransform(DT_LINEAR_ROTATE, Transform(vec3(4,1,0)),vec3(0,0,0),72), materials[MAT_BPATTENUATION_GREEN]));
 
@@ -313,20 +340,21 @@ void Application::LoadObjects()
 	*/
 	//scenes[2]->AddObject(new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], controlledTransform, materials[MAT_FULLBRIGHT_VERTCOLORED]));
 	//scenes[2]->AddObject(new DrawableObject(models[MDL_PLAIN_TEX], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,-1,0)),  materials[MAT_BPTEXTURED], std::vector<AbstractTexture*>{textures[TEX_TEST]} ));
+	scenes[2]->AddObject(new DrawableObject(models[MDL_TOILET], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,3)), materials[MAT_BPTEXTURED] ));
 	
-	
-	scenes[2]->AddObject(new DrawableObject(models[MDL_SHREK], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,1)), materials[MAT_BPTEXTURED], {textures[TEX_SHREK_ALBEDO]} ));
-	scenes[2]->AddObject(new DrawableObject(models[MDL_FIONA], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,2)), materials[MAT_BPTEXTURED], {textures[TEX_FIONA_ALBEDO]} ));
-	scenes[2]->AddObject(new DrawableObject(models[MDL_TOILET], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,3)), materials[MAT_BPTEXTURED], {textures[TEX_TOILET_ALBEDO]} ));
-	scenes[2]->AddObject(new DrawableObject(models[MDL_CLASSROOM], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,5)), materials[MAT_BPTEXTURED], {textures[TEX_CLASSROOM_ALBEDO]} ));
-	scenes[2]->AddObject(new DrawableObject(models[MDL_DOOR], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,7)), materials[MAT_BPTEXTURED], {textures[TEX_DOOR_ALBEDO]} ));
-	scenes[2]->AddObject(new DrawableObject(models[MDL_DOORFRAME], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,7)), materials[MAT_BPTEXTURED], {textures[TEX_DOOR_ALBEDO]} ));
-	//scenes[2]->AddObject(new DrawableObject(models[MDL_DOOR], shaderPrograms[SP_WHITEBOARD], Transform(vec3(0,0,8)), materials[MAT_BPTEXTURED], {textures[TEX_WHITEBOARD_ALBEDO]} ));
+	scenes[3]->AddObject(new DrawableObject(models[MDL_SHREK], shaderPrograms[SP_BPTEXTURED], Transform(vec3(-1,0,1)), materials[MAT_BPTEXTURED] ));
+	scenes[3]->AddObject(new DrawableObject(models[MDL_FIONA], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,2)), materials[MAT_BPTEXTURED] ));
+	scenes[3]->AddObject(new DrawableObject(models[MDL_CLASSROOM], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,0)), materials[MAT_BPTEXTURED] ));
+	scenes[3]->AddObject(new DrawableObject(models[MDL_DOOR], shaderPrograms[SP_BPTEXTURED], Transform(vec3(-2.5,0,7.5)), materials[MAT_BPTEXTURED] ));
+	scenes[3]->AddObject(new DrawableObject(models[MDL_DOORFRAME], shaderPrograms[SP_BPTEXTURED], Transform(vec3(-2.5,0,7.5)), materials[MAT_BPTEXTURED] ));
+	scenes[3]->AddObject(new DrawableObject(nullptr, shaderPrograms[SP_BPTEXTURED], DynamicTransform(DT_LINEAR_ROTATE, Transform(vec3(0,0,4)), vec3(0,1,0), 360), nullptr,{
+		new DrawableObject(models[MDL_JOOMBA], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,2),vec3(0,90,0),vec3(0.1)), materials[MAT_BPTEXTURED] )
+	}));
+	scenes[3]->AddObject(new DrawableObject(models[MDL_WHITEBOARD], shaderPrograms[SP_BPTEXTURED], Transform(vec3(-3.8,0.1,3)), materials[MAT_BPTEXTURED] ));
+	scenes[3]->AddObject(new DrawableObject(models[MDL_LOGIN], shaderPrograms[SP_BPDISTANCE], DynamicTransform(DT_LINEAR_ROTATE, Transform(vec3(4,2,0),vec3(0), vec3(0.1)),vec3(0,0.5,0),360*2), materials[MAT_BPATTENUATION_GREEN]));
 
+	scenes[3]->SetSkybox(new DrawableObject(models[MDL_SKYBOX], shaderPrograms[SP_SKYBOX], Transform(), nullptr));
 
-	
-	scenes[2]->AddObject(new DrawableObject(models[MDL_JOOMBA], shaderPrograms[SP_BPTEXTURED], controlledTransform, materials[MAT_BPTEXTURED], {textures[TEX_JOOMBA_ALBEDO]} ));
-	scenes[2]->SetSkybox(new DrawableObject(models[MDL_SKYBOX], shaderPrograms[SP_SKYBOX], Transform(), nullptr, {textures[TEX_SKYBOX]}));
 }
 
 
@@ -387,4 +415,15 @@ void Application::RunLoop()
 	glfwDestroyWindow(this->window);
 	glfwTerminate();
 	exit(EXIT_SUCCESS);
+}
+
+vec3 Application::Unproject(vec3 pos)
+{
+	glm::vec2 aspRat = cam->GetAspectRatio();
+	return glm::unProject(pos, cam->getView(), cam->getProjection(), glm::vec4(0,0,aspRat.x, aspRat.y));
+}
+
+void Application::AddObjectExternally(int modelIdx, int spIdx, Transform t, int materialIdx)
+{
+	this->rootScene->AddObject(new DrawableObject(models[modelIdx], shaderPrograms[spIdx], t, materials[materialIdx]));
 }

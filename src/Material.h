@@ -14,6 +14,7 @@ class Material
 private:
     std::map<std::string, MaterialProperty> values;
     Material* AddProperty(std::string name, MaterialProperty prop);
+    Material* SetProperty(std::string name, MaterialProperty prop);
 
 public:
     ShaderProgram *currentShaderProgram;
