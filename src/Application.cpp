@@ -25,6 +25,7 @@
 #include "models/SM_DoorFrame.h"
 #include "models/whiteboard.h"
 #include "models/classroom.h"
+#include "models/terrain.h"
 
 Application::~Application() 
 {
@@ -140,6 +141,7 @@ void Application::LoadModels()
 	models[MDL_WHITEBOARD] = new Model(whiteboard, sizeof(whiteboard), L_3COORD3NORMAL2UV, {textures[TEX_WHITEBOARD_ALBEDO]});
 	models[MDL_DOOR] = new Model(SM_Door, sizeof(SM_Door), L_3COORD3NORMAL2UV, {textures[TEX_DOOR_ALBEDO]});
 	models[MDL_DOORFRAME] = new Model(SM_DoorFrame, sizeof(SM_DoorFrame), L_3COORD3NORMAL2UV, {textures[TEX_DOOR_ALBEDO]});
+	models[MDL_DOORFRAME] = new Model(terrain, sizeof(terrain), L_3COORD3NORMAL2UV, {textures[TEX_GRASS_ALBEDO]});
 	
 }
 
@@ -194,6 +196,8 @@ void Application::LoadTextures()
 	textures[TEX_CLASSROOM_ALBEDO] = new Texture(std::string("resources/textures/classroom_albedo.png"));
 	textures[TEX_DOOR_ALBEDO] = new Texture(std::string("resources/textures/SM_door_albedo.png"));
 	textures[TEX_WHITEBOARD_ALBEDO] = new Texture(std::string("resources/textures/whiteboard_text.png"));
+	textures[TEX_GRASS_ALBEDO] = new Texture(std::string("resources/textures/grass.png"));
+
 }
 
 void Application::LoadMaterials()
@@ -277,6 +281,18 @@ void Application::SetGlobalLightIntensity(float intensity)
 	}
 }
 
+void Application::SetAttenuationMultiplier(float mult)
+{
+	//logger.Info("setting attenuation to [%f,%f,%f]", 1*intensity,0.09*intensity,0.332*intensity);
+	logger.Info("setting attenuation mul to %f", mult);
+	
+	for(Material* m : materials)
+	{
+		if(m)
+			m->SetProperty("attenuationFactors", vec3(1,0.09, 0.332)*mult);
+	}
+}
+
 void Application::LoadObjects()  
 {
 	//======== special transforms ===========
@@ -344,7 +360,7 @@ void Application::LoadObjects()
 	
 	scenes[3]->AddObject(new DrawableObject(models[MDL_SHREK], shaderPrograms[SP_BPTEXTURED], Transform(vec3(-1,0,1)), materials[MAT_BPTEXTURED] ));
 	scenes[3]->AddObject(new DrawableObject(models[MDL_FIONA], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,2)), materials[MAT_BPTEXTURED] ));
-	scenes[3]->AddObject(new DrawableObject(models[MDL_CLASSROOM], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,0)), materials[MAT_BPTEXTURED] ));
+	scenes[3]->AddObject(new DrawableObject(models[MDL_TERRAIN], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,0)), materials[MAT_BPTEXTURED] ));
 	scenes[3]->AddObject(new DrawableObject(models[MDL_DOOR], shaderPrograms[SP_BPTEXTURED], Transform(vec3(-2.5,0,7.5)), materials[MAT_BPTEXTURED] ));
 	scenes[3]->AddObject(new DrawableObject(models[MDL_DOORFRAME], shaderPrograms[SP_BPTEXTURED], Transform(vec3(-2.5,0,7.5)), materials[MAT_BPTEXTURED] ));
 	scenes[3]->AddObject(new DrawableObject(nullptr, shaderPrograms[SP_BPTEXTURED], DynamicTransform(DT_LINEAR_ROTATE, Transform(vec3(0,0,4)), vec3(0,1,0), 360), nullptr,{
@@ -373,6 +389,7 @@ void Application::RunLoop()
 		lastFrame = currentFrame;  
 
 		DynamicTransform::UpdateDynamicTransforms(deltaTime);
+		Move::StepAll();
 
 		DrawableObject::ClearActiveShader();
 
@@ -432,4 +449,9 @@ void Application::AddObjectExternally(int modelIdx, int spIdx, Transform t, int 
 void Application::RemoveObjectExternally(int objectId)
 {
 	this->rootScene->DeleteObject(objectId);
+}
+
+DrawableObject* Application::GetObjectExternally(int objectId)
+{
+	return this->rootScene->GetObject(objectId);
 }

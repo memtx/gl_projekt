@@ -2,6 +2,7 @@
 
 #include "Application.h"
 #include "CircularBuffer.h"
+#include "Move.h"
 
 class Application;
 
@@ -17,7 +18,8 @@ enum InterractionMode
 {
 	IM_POINT_SELECT,
 	IM_OBJECT_DELETE,
-	IM_OBJECT_ADD
+	IM_OBJECT_ADD,
+    IM_SELECTED_MOVE,
 };
 
 typedef glm::vec2 vec2;
@@ -31,6 +33,7 @@ private:
 public:
     static float sensitivity;
     static int modelIdx;
+    static int selectedObjId;
     static InterractionMode interractionMode;
     static CircularBuffer<vec3> clickedPoints;
 

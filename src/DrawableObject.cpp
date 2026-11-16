@@ -127,6 +127,21 @@ void DrawableObject::RemoveChild(DrawableObject *child)
     logger.FatalError("DrawableObject child to be removed not found!");
 }
 
+DrawableObject* DrawableObject::GetChild(int id)
+{
+    if(this->GetID() == id)
+        return this;
+
+    for(auto ch : children)
+    {
+        DrawableObject *child = ch->GetChild(id);
+        if(child != nullptr)
+            return child;
+    }
+
+    return nullptr;
+}
+
 void DrawableObject::Draw() //first draw parent, then children. I guess openGL handles the triangle draw order?
 {
     if(activeShaderProgram != shaderProgram)

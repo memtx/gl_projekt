@@ -8,7 +8,7 @@ CircularBuffer<vec3> Input::clickedPoints = CircularBuffer<vec3>(5);
 vec2 Input::prevCursor = vec2(-1);
 float Input::sensitivity = 0.05;
 int Input::modelIdx = MDL_JOOMBA;
-
+int Input::selectedObjId = -1;
 
 
 bool Input::IsKeyPressed(int GLFWKEY)
@@ -81,14 +81,17 @@ void Input::keypress_callback(GLFWwindow *window, int key, int scancode, int act
 	if(IsKeyPressed(GLFW_KEY_KP_ADD))
 	{
 		app.globalLightIntensity *= 1.1;
-		app.SetGlobalLightIntensity(app.globalLightIntensity);
+		//app.SetGlobalLightIntensity(app.globalLightIntensity);
+		app.SetAttenuationMultiplier(app.globalLightIntensity);
+
 		printf("light increased\n");
 	}
 
 	if(IsKeyPressed(GLFW_KEY_KP_SUBTRACT))
 	{
 		app.globalLightIntensity *= 1/1.1;
-		app.SetGlobalLightIntensity(app.globalLightIntensity);
+		app.SetAttenuationMultiplier(app.globalLightIntensity);
+		//app.SetGlobalLightIntensity(app.globalLightIntensity);
 		printf("light lowered\n");
 	}
 
@@ -154,7 +157,12 @@ void Input::keypress_callback(GLFWwindow *window, int key, int scancode, int act
 		Input::interractionMode = IM_OBJECT_DELETE;
 		logger.Info("Mode: DELETE");
 	}
-
+	
+	if(IsKeyPressed(GLFW_KEY_KP_5))
+	{
+		Input::interractionMode = IM_SELECTED_MOVE;
+		logger.Info("Mode: MOVE");
+	}
 
 }
 
@@ -185,9 +193,10 @@ void Input::button_callback(GLFWwindow *window, int button, int action, int mode
 			{
 				case InterractionMode::IM_POINT_SELECT:
 				{
+					selectedObjId = objectID;
 					clickedPoints.Add(coords);
-					logger.Info("Saved a point on (%.3f,%.3f,%.3f)", coords.x, coords.y, coords.z);
-
+					logger.Info("Saved a point of object #%d (%.3f,%.3f,%.3f)", selectedObjId, coords.x, coords.y, coords.z);
+					
 					//std::vector<vec3> pts = clickedPoints.GetLatest(2);
 					//logger.Info("last 2 points: (%.3f,%.3f,%.3f), (%.3f,%.3f,%.3f)", pts[0].x, pts[0].y, pts[0].z, pts[1].x,pts[1].y, pts[1].z);
 					break;
@@ -201,8 +210,15 @@ void Input::button_callback(GLFWwindow *window, int button, int action, int mode
 				}
 				
 				case InterractionMode::IM_OBJECT_DELETE:
+				{
 					app.RemoveObjectExternally(objectID);
 					break;
+				}
+				case InterractionMode::IM_SELECTED_MOVE:
+				{
+					DrawableObject* obj = app.GetObjectExternally(selectedObjId);
+					obj->transform->AddMove(new Move(obj->transform, obj->transform->GetMoveDestination(), Transform(coords), 0.001f));
+				}
 						
 			}
 		}

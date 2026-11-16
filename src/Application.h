@@ -53,6 +53,7 @@ class Camera;
 class AbstractTexture;
 class Texture;
 class CubeMap;
+class DrawableObject;
 
 enum AppModels
 {
@@ -80,6 +81,7 @@ enum AppModels
     MDL_DOOR,
     MDL_DOORFRAME,
     MDL_JOOMBA,
+    MDL_TERRAIN,
     MDL_COUNT 
 };
 
@@ -152,6 +154,7 @@ enum Textures
     TEX_DOOR_ALBEDO,
     TEX_SKYBOX,
     TEX_JOOMBA_ALBEDO,
+    TEX_GRASS_ALBEDO,
     TEX_COUNT
 };
 
@@ -193,8 +196,10 @@ public:
 
     void AddObjectExternally(int modelIdx, int shaderIdx, Transform t, int materialIdx);
     void RemoveObjectExternally(int id);
+    DrawableObject* GetObjectExternally(int id);
 
     void SetGlobalLightIntensity(float intensity);
+    void SetAttenuationMultiplier(float mult);
 
     void (*testCallback)();
     std::function<void()> callback_preDraw;

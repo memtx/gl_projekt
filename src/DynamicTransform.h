@@ -5,7 +5,6 @@
 enum DynTransformType
 {
     DT_LINEAR_ROTATE,
-    DT_LINEAR_LINE,
 };
 
 class DynamicTransform :public Transform

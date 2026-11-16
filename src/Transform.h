@@ -8,6 +8,8 @@
 typedef glm::vec3 vec3;
 typedef glm::mat4 mat4;
 
+class Move;
+
 class Transform
 {
 private:
@@ -15,6 +17,7 @@ private:
     vec3 rot; //only for tracking the current value
     vec3 scale; //only for tracking the current value
 
+    std::vector<Move*> activeMoves;
     std::vector<Transform*> children;
     Transform* parent = nullptr;
     mat4 mat; //holding current object's transforms
@@ -33,6 +36,11 @@ public:
     Transform& Rotate(vec3 r);
     Transform& Scale(vec3 s);
     Transform& Translate(vec3 t);
+
+
+    void AddMove(Move* mv);
+    void ApplyMove(Move* mv);
+    Transform GetMoveDestination();
 
     void AddChild(Transform* child);
     void RemoveChild(Transform* child);

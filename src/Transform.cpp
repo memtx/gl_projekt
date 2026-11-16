@@ -1,5 +1,6 @@
 #include "Transform.h"
 #include "ShaderProgram.h"
+#include "Move.h"
 
 #define DEG2RADIAN 0.0174533f
 
@@ -25,6 +26,7 @@ Transform::Transform(vec3 t, vec3 r, vec3 s, mat4 m)
     if(m != mat4(1))
         mat = m;
 
+    activeMoves = std::vector<Move*>();
     children = std::vector<Transform*>();
 }
 
@@ -60,10 +62,42 @@ void Transform::RecalculateMatrix(Transform *t)
     else
     {
         resultMat = mat;   
+
+        for(int i=activeMoves.size()-1; i>=0; i--)
+        {
+
+            Transform c = activeMoves[i]->GetCurrent();
+
+            resultMat = resultMat * c.mat;
+            this->rot += c.rot;
+            this->pos += c.pos;
+            this->scale *= c.scale;
+        }
     }
 
     for(Transform* child : children)
         child->RecalculateMatrix(this);
+}
+
+Transform Transform::GetMoveDestination()
+{
+    Transform t = Transform(*this);
+    for(int i=activeMoves.size()-1; i>=0; i--)
+    {
+        t.Translate(activeMoves[i]->GetCurrent(1).GetPos());
+    }
+    return t;
+}
+
+void Transform::AddMove(Move * mv)
+{
+    this->activeMoves.push_back(mv);
+}
+
+void Transform::ApplyMove(Move *mv)
+{
+    this->Translate(mv->GetCurrent().GetPos());
+    activeMoves.erase(std::remove(activeMoves.begin(), activeMoves.end(), mv), activeMoves.end());   
 }
 
 void Transform::ResetTransforms(vec3 t, vec3 r, vec3 s, mat4 m)

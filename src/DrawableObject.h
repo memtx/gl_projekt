@@ -36,6 +36,7 @@ public:
 
     void AddChild(DrawableObject *child);
     void RemoveChild(DrawableObject *child);
+    DrawableObject* GetChild(int id);
     int GetChildrenCount() { return children.size(); };
     int GetID() {return objectID; }
     static void ClearActiveShader();

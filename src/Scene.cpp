@@ -41,6 +41,24 @@ void Scene::AddObject(DrawableObject *obj, int id)
     objects.push_back(obj);
 }
 
+DrawableObject* Scene::GetObject(int id)
+{
+    DrawableObject *obj = nullptr;
+    for(int i=0; i<objects.size(); i++)
+        if(objects[i]->GetID() > id)
+        {
+            obj = objects[i-1];
+            return obj->GetChild(id);
+        }
+    if(objects.back()->GetID() == id)
+        return objects.back();
+
+    if(skybox->GetID() == id)
+        return skybox; 
+
+    return nullptr;
+}
+
 void Scene::DeleteObject(int id)
 {
     //todo: could use binary search

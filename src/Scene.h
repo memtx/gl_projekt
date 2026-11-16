@@ -24,6 +24,7 @@ public:
     ~Scene();
     void AddObject(DrawableObject *obj, int id = -1);
     void DeleteObject(int id);
+    DrawableObject* GetObject(int id);
     void DrawSkybox();
     void SetSkybox(DrawableObject* skybox);
     void DrawObjects();
