@@ -116,6 +116,9 @@ add_executable(zpgproj
     src/AbstractTexture.h
     src/AbstractLight.h
     src/Move.cpp
+    src/PointLight.cpp
+    src/DirectionalLight.cpp
+    src/SpotLight.cpp
 
 )
 

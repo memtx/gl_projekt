@@ -34,7 +34,7 @@ void Camera::UpdateViewAndCall()
 
 void Camera::UpdateProjectionAndCall()
 {
-    projection = glm::perspective(glm::radians(fov), aspectRatio.x / aspectRatio.y, 0.1f, 100.0f);
+    projection = glm::perspective(glm::radians(fov), aspectRatio.x / aspectRatio.y, 0.1f, 300.0f);
     projectionUpdate->Call(this);
 }
 
