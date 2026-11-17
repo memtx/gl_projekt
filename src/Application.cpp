@@ -27,6 +27,7 @@
 #include "models/classroom.h"
 #include "models/terrain.h"
 
+
 Application::~Application() 
 {
 	for(auto o : models)
@@ -164,6 +165,8 @@ void Application::LoadShaders()
 	shaders[S_TEXTURABLE_VERTEX] = 	new Shader(GL_VERTEX_SHADER, "resources/9_texturable.vert");
 	shaders[S_SKYBOX_FRAG] = 		new Shader(GL_FRAGMENT_SHADER, "resources/9_skybox.frag");
 	shaders[S_SKYBOX_VERTEX] = 		new Shader(GL_VERTEX_SHADER, "resources/9_skybox.vert");
+	shaders[S_BPMULTILIGHTABLE_FRAG]=new Shader(GL_FRAGMENT_SHADER, "resources/10_BPMultiLightable.frag");
+
 
 	shaderPrograms[SP_FULLMATS] = 		new ShaderProgram(cam, 2, shaders[S_BASE_FRAG], shaders[S_MATS_VERTEX]);
 	shaderPrograms[SP_FULLMATSNORMAL] = new ShaderProgram(cam, 2, shaders[S_BASE_FRAG], shaders[S_MATSNORMAL_VERTEX]);
@@ -178,6 +181,7 @@ void Application::LoadShaders()
 	shaderPrograms[SP_BPTREE] =  		new ShaderProgram(cam, 2, shaders[S_BPDISTANCE_FRAG], shaders[S_TREE_VERTEX]);
 	shaderPrograms[SP_AMBTEXTURED] = 	new ShaderProgram(cam, 2, shaders[S_AMBTEXTURED_FRAG], shaders[S_TEXTURABLE_VERTEX]);
 	shaderPrograms[SP_BPTEXTURED] = 	new ShaderProgram(cam, 2, shaders[S_BPTEXTURED_FRAG], shaders[S_TEXTURABLE_VERTEX]);
+	shaderPrograms[SP_BPLIGHTS] = 		new ShaderProgram(cam, 2, shaders[S_BPMULTILIGHTABLE_FRAG], shaders[S_TEXTURABLE_VERTEX]);
 	shaderPrograms[SP_SKYBOX] = 		new ShaderProgram(cam, 2, shaders[S_SKYBOX_FRAG], shaders[S_SKYBOX_VERTEX]);
 } 
 
@@ -298,19 +302,15 @@ void Application::LoadObjects()
 	//======== special transforms ===========
 	controlledTransform = new Transform(vec3(0,2,4), vec3(0), vec3(1));
 	//controlledTransform->Scale(vec3(0.1));
-	//.Rotate(vec3(-45,0,0));  
-
-	for(auto sp : app.shaderPrograms)
-		sp->SetGlobalLightPos(Transform(vec3(0,2,4)).GetPos()); 
-
+	//.Rotate(vec3(-45,0,0));   
 	
 	controlledTransform->onChange = [](Transform* t)
 	{
+
 		logger.Info("ct pos: [%f, %f, %f]", t->GetPos().x, t->GetPos().y, t->GetPos().z); 
 	};
 	
 	controlledTransform->onChange(controlledTransform);
-	
 
 	//========== objects =============
 	for(int i=0; i<4; i++) 
@@ -358,21 +358,29 @@ void Application::LoadObjects()
 	//scenes[2]->AddObject(new DrawableObject(models[MDL_PLAIN_TEX], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,-1,0)),  materials[MAT_BPTEXTURED], std::vector<AbstractTexture*>{textures[TEX_TEST]} ));
 	scenes[2]->AddObject(new DrawableObject(models[MDL_TOILET], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,3)), materials[MAT_BPTEXTURED] ));
 	
-	scenes[3]->AddObject(new DrawableObject(models[MDL_SHREK], shaderPrograms[SP_BPTEXTURED], Transform(vec3(-1,0,1)), materials[MAT_BPTEXTURED] ));
-	scenes[3]->AddObject(new DrawableObject(models[MDL_FIONA], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,2)), materials[MAT_BPTEXTURED] ));
-	scenes[3]->AddObject(new DrawableObject(models[MDL_TERRAIN], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,0)), materials[MAT_BPTEXTURED] ));
-	scenes[3]->AddObject(new DrawableObject(models[MDL_DOOR], shaderPrograms[SP_BPTEXTURED], Transform(vec3(-2.5,0,7.5)), materials[MAT_BPTEXTURED] ));
-	scenes[3]->AddObject(new DrawableObject(models[MDL_DOORFRAME], shaderPrograms[SP_BPTEXTURED], Transform(vec3(-2.5,0,7.5)), materials[MAT_BPTEXTURED] ));
-	scenes[3]->AddObject(new DrawableObject(nullptr, shaderPrograms[SP_BPTEXTURED], DynamicTransform(DT_LINEAR_ROTATE, Transform(vec3(0,0,4)), vec3(0,1,0), 360), nullptr,{
-		new DrawableObject(models[MDL_JOOMBA], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,2),vec3(0,90,0),vec3(0.1)), materials[MAT_BPTEXTURED] )
+	scenes[3]->AddObject(new DrawableObject(models[MDL_SHREK], shaderPrograms[SP_BPLIGHTS], Transform(vec3(-1,0,1)), materials[MAT_BPTEXTURED] ));
+	scenes[3]->AddObject(new DrawableObject(models[MDL_FIONA], shaderPrograms[SP_BPLIGHTS], Transform(vec3(0,0,2)), materials[MAT_BPTEXTURED] ));
+	scenes[3]->AddObject(new DrawableObject(models[MDL_TERRAIN], shaderPrograms[SP_BPLIGHTS], Transform(vec3(0,0,0)), materials[MAT_BPTEXTURED] ));
+	scenes[3]->AddObject(new DrawableObject(models[MDL_CLASSROOM], shaderPrograms[SP_BPLIGHTS], Transform(vec3(0,0,0)), materials[MAT_BPTEXTURED] ));
+	scenes[3]->AddObject(new DrawableObject(models[MDL_DOOR], shaderPrograms[SP_BPLIGHTS], Transform(vec3(-2.5,0,7.5)), materials[MAT_BPTEXTURED] ));
+	scenes[3]->AddObject(new DrawableObject(models[MDL_DOORFRAME], shaderPrograms[SP_BPLIGHTS], Transform(vec3(-2.5,0,7.5)), materials[MAT_BPTEXTURED] ));
+	scenes[3]->AddObject(new DrawableObject(nullptr, shaderPrograms[SP_BPLIGHTS], DynamicTransform(DT_LINEAR_ROTATE, Transform(vec3(0,0,4)), vec3(0,1,0), 360), nullptr,{
+		new DrawableObject(models[MDL_JOOMBA], shaderPrograms[SP_BPLIGHTS], Transform(vec3(0,0,2),vec3(0,90,0),vec3(0.1)), materials[MAT_BPTEXTURED] )
 	}));
-	scenes[3]->AddObject(new DrawableObject(models[MDL_WHITEBOARD], shaderPrograms[SP_BPTEXTURED], Transform(vec3(-3.8,0.1,3)), materials[MAT_BPTEXTURED] ));
-	scenes[3]->AddObject(new DrawableObject(models[MDL_LOGIN], shaderPrograms[SP_BPDISTANCE], DynamicTransform(DT_LINEAR_ROTATE, Transform(vec3(4,2,0),vec3(0), vec3(0.1)),vec3(0,0.5,0),360*2), materials[MAT_BPATTENUATION_GREEN]));
+	scenes[3]->AddObject(new DrawableObject(models[MDL_WHITEBOARD], shaderPrograms[SP_BPLIGHTS], Transform(vec3(-3.8,0.1,3)), materials[MAT_BPTEXTURED] ));
+	scenes[3]->AddObject(new DrawableObject(models[MDL_LOGIN], shaderPrograms[SP_BPLIGHTS], DynamicTransform(DT_LINEAR_ROTATE, Transform(vec3(4,2,0),vec3(0), vec3(0.1)),vec3(0,0.5,0),360*2), materials[MAT_BPATTENUATION_GREEN]));
 
 	scenes[3]->SetSkybox(new DrawableObject(models[MDL_SKYBOX], shaderPrograms[SP_SKYBOX], Transform(), nullptr));
 
+	scenes[3]->AddLight(new Light(vec3(0,1,0), vec3(0)));
+	scenes[3]->AddLight(new Light(vec3(10,1,0), vec3(0)));
+	scenes[3]->AddLight(new Light(vec3(0), vec3(1), LIGHT_DIRECTIONAL));
+
+	rootScene->LoadLights(shaderPrograms);
 }
 
+
+//todo: scene changing (lights unloading)
 
 void Application::RunLoop()
 { 
@@ -425,7 +433,6 @@ void Application::RunLoop()
 			logger.PrintCounters();
 			frameCount = 0;
         }
-
 
 	}
 		 

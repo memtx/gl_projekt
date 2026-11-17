@@ -38,6 +38,7 @@
 #include "Material.h"
 #include "MaterialProperty.h"
 #include "AbstractTexture.h"
+#include "Light.h"
 #include "Texture.h"
 #include "CubeMap.h"
 
@@ -102,6 +103,7 @@ enum AppShaders
     S_AMBTEXTURED_FRAG,
     S_BPTEXTURED_FRAG,
     S_TEXTURABLE_VERTEX,
+    S_BPMULTILIGHTABLE_FRAG,
     S_SKYBOX_FRAG,
     S_SKYBOX_VERTEX,
     S_COUNT 
@@ -122,6 +124,7 @@ enum AppShaderPrograms
     SP_BPTREE,
     SP_BPTEXTURED,
     SP_AMBTEXTURED,
+    SP_BPLIGHTS,
     SP_SKYBOX,
     SP_COUNT
 };
@@ -167,7 +170,6 @@ private:
     std::vector<ShaderProgram*> shaderPrograms = std::vector<ShaderProgram*>(SP_COUNT);
     std::vector<Material*> materials = std::vector<Material*>(MAT_COUNT);
     std::vector<AbstractTexture*> textures = std::vector<AbstractTexture*>(TEX_COUNT);
-    
 
 public:
     // Pointer to the GLFW window
@@ -205,5 +207,4 @@ public:
     std::function<void()> callback_preDraw;
     std::function<void()> callback_postDraw;    
     void (*callback_keyPress)(GLFWwindow* window, int key, int scancode, int action, int mods); //has to be set before running app->init()!!!!!
-    
 } app;

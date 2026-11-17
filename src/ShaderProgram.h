@@ -4,7 +4,7 @@
 #include <vector>
 #include <functional>
 
-
+#include "Light.h"
 #include "Shader.h"
 #include "Transform.h"
 #include "Camera.h"
@@ -21,6 +21,16 @@ class logger;
 class Material;
 struct MaterialProperty;
 enum MatDatTypes : unsigned int;
+class Light;
+
+struct LightLoc
+{
+    GLint PosLoc; //vec3
+    GLint DirLoc; //vec3
+    GLint ColorLoc; //vec3
+    GLint TypeLoc; //int : POINT, DIR, SPOT
+    GLint ActiveLoc; //bool
+};
 
 using namespace std::placeholders;
 class ShaderProgram
@@ -31,6 +41,8 @@ private:
     float GetFloat(GLint location);
     void SetInt(GLint location, int value);
     int  GetInt(GLint location);
+    void SetBool(GLint location, bool value);
+    bool  GetBool(GLint location);
     void SetVec3(GLint location, vec3 value);
     vec3 GetVec3(GLint location);
 
@@ -42,7 +54,8 @@ private:
     GLint projMatLoc;
     GLint unixSecsLoc;
 
-    GLint globalLightPosLoc;
+    LightLoc lightLocs[MAX_LIGHTS];
+
     GLint cameraPosLoc;
 
     Camera *camera;
@@ -67,7 +80,7 @@ public:
     void ApplyMaterial(Material *material);
 
     void SetAmbientStrength(float normalizedStrength);
-    void SetGlobalLightPos(vec3 globalLightPos);
+    void SetLight(Light *ld, int index);
 
     void UseCamera(Camera *c);
 

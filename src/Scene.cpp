@@ -5,6 +5,7 @@
 Scene::Scene()
 {
     objects = std::vector<DrawableObject*>();
+    lights = std::vector<Light*>();
     skybox = nullptr;
 
     availableObjectIds = std::vector<int>();
@@ -15,6 +16,9 @@ Scene::~Scene()
 {
     for(DrawableObject *obj : objects)
         delete obj;
+
+    for(Light *light : lights)
+        delete light;
 }
 
 std::vector<DrawableObject*>::iterator Scene::GetIterator(DrawableObject* obj)
@@ -92,6 +96,34 @@ void Scene::DeleteObject(int id)
     delete obj;
 }
 
+void Scene::AddLight(Light* light)
+{
+    if(lights.size() < MAX_LIGHTS)
+        lights.push_back(light);
+    else
+        logger.FatalError("tried to add a light to scene past the light limit");
+}
+
+void Scene::DeleteLight(Light* light)
+{
+    lights.erase(std::find(lights.begin(), lights.end(), light));
+}
+
+void Scene::LoadLights(std::vector<ShaderProgram*> sps)
+{
+	for(auto sp : sps)
+		for(int i = 0; i<lights.size(); i++)
+			sp->SetLight(lights[i], i);
+}
+
+void Scene::UnloadLights(std::vector<ShaderProgram*> sps)
+{
+    Light offLight(vec3(0), vec3(0), LIGHT_POINT, vec3(1), false);
+    for(auto sp : sps)
+        for(int i=0; i<MAX_LIGHTS; i++)
+            sp->SetLight(&offLight, i);
+}
+
 void Scene::DrawSkybox()
 {
     if(skybox != nullptr)
@@ -111,7 +143,7 @@ void Scene::SetSkybox(DrawableObject *sb)
 }
 
 void Scene::DrawObjects()
-{ 
+{   
     for(DrawableObject *obj: objects)
     { obj->Draw(); }
 } 

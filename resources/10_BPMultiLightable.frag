@@ -1,0 +1,110 @@
+#version 330 core
+
+uniform float ambientStrength = 0.2f;
+uniform float specularStrength = 0.5f;
+uniform int specularPower = 32;
+uniform vec3 objectColor = vec3(-1);
+uniform vec3 attenuationFactors = vec3(1.0, 0.09, 0.032);
+
+struct Light
+{
+    vec3 Pos;
+    vec3 Dir;
+    vec3 Color;
+    int Type; // POINT, DIR, SPOT
+    bool Active;
+};
+
+#define MAX_LIGHTS 32
+uniform Light lights[MAX_LIGHTS];
+
+uniform vec3 cameraPos = vec3(0);
+
+uniform sampler2D texture0;
+
+in vec3 fragNormal;
+in vec3 fragPos;
+in vec2 texCoord;
+
+out vec4 FragColor;
+
+float attenuation(float d, float c, float l, float q)
+{
+    // d = distance from the light to the fragment
+    // c = constant attenuation factor
+    // l = linear attenuation factor
+    // q = quadratic attenuation factor
+    float att=1.0/ (c + l*d + q*d*d);
+    return clamp(att , 0.0 , 1.0);
+}
+
+void main()
+{
+    vec3 ambient = ambientStrength * vec3(1,1,1); //ambient light color
+
+    vec3 norm = normalize(fragNormal);
+
+    float diffTotal = 0;
+    float specTotal = 0;
+    float maxAttenuation = 0;
+
+    for(int i=0; i<MAX_LIGHTS; i++)
+    {
+        if(lights[i].Active)
+        switch(lights[i].Type)
+        {
+            case 0: // POINT
+            {
+                float att = attenuation(distance(lights[i].Pos,fragPos), attenuationFactors.x, attenuationFactors.y, attenuationFactors.z);
+                maxAttenuation = max(att, maxAttenuation);
+
+
+                vec3 lightDir = normalize(lights[i].Pos - fragPos);
+                float diff = max(dot(norm, lightDir), 0.0f);
+                diffTotal += diff*att;
+
+                vec3 viewDir = normalize(cameraPos - fragPos);
+                vec3 halfwayDir = normalize(lightDir+viewDir);
+
+                float spec = pow(max(dot(norm, halfwayDir), 0.0), specularPower);
+                specTotal += spec*att;
+
+                break;
+            }
+            case 1: // DIR
+            {
+                vec3 lightDir = normalize(lights[i].Dir);
+                float diff = max(dot(norm, lightDir), 0.0f);
+                diffTotal += diff;
+
+                vec3 viewDir = normalize(cameraPos - fragPos);
+                vec3 halfwayDir = normalize(lightDir+viewDir);
+
+                float spec = pow(max(dot(norm, halfwayDir), 0.0), specularPower);
+                specTotal += spec;
+
+                break;
+            }
+            case 2: // SPOT
+            {
+                break;
+            }
+        }
+    }
+    
+
+    vec3 diffuse = diffTotal * vec3(1, 1, 1)*0.6; //diffuse light color
+    vec3 specular = specularStrength *specTotal * vec3(1,1,1); //specular light color                
+    
+    //diffuse = (vec3(0.3));
+    //maxAttenuation = 1;
+    //specular = vec3(1);
+
+    //vec3 I = normalize(fragPos - cameraPos);
+    //float refl = dot(reflect(I, norm), lightDir);
+    
+    //if(objectColor == vec3(-1))
+    ambient *= maxAttenuation;
+    FragColor = texture(texture0, texCoord)*vec4((ambient+diffuse+specular), 1);
+
+}

@@ -2,15 +2,19 @@
 #include "vector"
 
 #include "DrawableObject.h"
+#include "ShaderProgram.h"
+#include "Light.h"
 
+class ShaderProgram;
 class DrawableObject;
 class CubeMap;
-
+class Light;
 
 class Scene
 {
 private:
     std::vector<DrawableObject*> objects;
+    std::vector<Light*> lights;
     DrawableObject *skybox;
 
     std::vector<int> availableObjectIds;
@@ -24,6 +28,11 @@ public:
     ~Scene();
     void AddObject(DrawableObject *obj, int id = -1);
     void DeleteObject(int id);
+    void AddLight(Light* light);
+    void DeleteLight(Light* light);
+    void UnloadLights(std::vector<ShaderProgram*> sps);
+    void LoadLights(std::vector<ShaderProgram*> sps);
+
     DrawableObject* GetObject(int id);
     void DrawSkybox();
     void SetSkybox(DrawableObject* skybox);

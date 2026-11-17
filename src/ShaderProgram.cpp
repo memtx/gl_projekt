@@ -39,6 +39,21 @@ int ShaderProgram::GetInt(GLint location)
     return result;
 }
 
+void ShaderProgram::SetBool(GLint location, bool value)
+{
+    this->Use();
+	glUniform1i(location, value);
+	//glUseProgram(0);
+    logger.countOptionalUniforms++;
+}
+
+bool ShaderProgram::GetBool(GLint location)
+{
+    int result;
+	glad_glGetUniformiv(id, location, &result);
+    return result;
+}
+
 
 void ShaderProgram::SetVec3(GLint location, vec3 value)
 {
@@ -109,7 +124,27 @@ ShaderProgram::ShaderProgram(Camera *cam, int shaderCount, ...)
     projMatLoc = GetVarLocation("projectionMatrix");    
     unixSecsLoc = GetVarLocation("unixSecs");    
 
-    globalLightPosLoc = GetVarLocation("globalLightPos");
+    for(int i=0; i<MAX_LIGHTS; i++)
+    {
+        char queryString[40];
+        int test = GetVarLocation("lights[0].Type");
+
+        sprintf(queryString, "lights[%d].Type", i);
+        lightLocs[i].TypeLoc = GetVarLocation(queryString);
+        sprintf(queryString, "lights[%d].Pos", i);
+        lightLocs[i].PosLoc = GetVarLocation(queryString);
+        sprintf(queryString, "lights[%d].Dir", i);
+        lightLocs[i].DirLoc = GetVarLocation(queryString);
+        sprintf(queryString, "lights[%d].Color", i);
+        lightLocs[i].ColorLoc = GetVarLocation(queryString);
+        sprintf(queryString, "lights[%d].Active", i);
+        lightLocs[i].ActiveLoc = GetVarLocation(queryString);
+
+        Light l(vec3(0),vec3(0),LIGHT_POINT,vec3(1),false);
+        if(lightLocs[i].TypeLoc != -1)
+            SetLight(&l, i);
+    }
+    
     cameraPosLoc = GetVarLocation("cameraPos");
 
     //set texture locations, stops when it doesn't find any new ones
@@ -246,7 +281,6 @@ void ShaderProgram::ApplyMaterial(Material *mat)
         for(auto val : mat->GetPropertyMap())
         {
             //TODO: check if shaderProgram has values, 
-
             MaterialProperty prop = val.second;
             if(prop.loc == -1)
             {
@@ -282,14 +316,23 @@ void ShaderProgram::ApplyMaterial(Material *mat)
     }
 }
 
-void ShaderProgram::SetGlobalLightPos(vec3 globalLightPos)
+void ShaderProgram::SetLight(Light *ld, int index)
 {
-    if(globalLightPosLoc != -1)
+    if(index >= 64)
+        logger.FatalError("light index too high");
+        
+    if(lightLocs[0].TypeLoc != -1) //check if this light array exists at all
     {
         this->Use();
-        //vec3 lp = globalLightPos;
-        SetVec3(globalLightPosLoc, globalLightPos);
-        //glad_glUniform3fv(globalLightPosLoc, 1, glm::value_ptr(lp));
+        
+        SetInt(lightLocs[index].TypeLoc, ld->Type);
+        SetVec3(lightLocs[index].PosLoc, ld->Pos);
+        SetVec3(lightLocs[index].DirLoc, ld->Dir);
+        SetVec3(lightLocs[index].ColorLoc, ld->Color);
+        SetBool(lightLocs[index].ActiveLoc, ld->Active);
+        logger.Info("found");
     }
+    else
+        logger.Info("LIGHTS ARRAY NOT FOUND IN SP!");
 
 }
