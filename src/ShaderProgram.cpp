@@ -119,6 +119,8 @@ ShaderProgram::ShaderProgram(Camera *cam, int shaderCount, ...)
     va_end(args);
     glLinkProgram(id);
     
+    lightLocs = std::vector<LightLoc>(MAX_LIGHTS);
+
     modelMatLoc = GetVarLocation("modelMatrix");
     viewMatLoc = GetVarLocation("viewMatrix");
     projMatLoc = GetVarLocation("projectionMatrix");    
@@ -137,11 +139,13 @@ ShaderProgram::ShaderProgram(Camera *cam, int shaderCount, ...)
         lightLocs[i].DirLoc = GetVarLocation(queryString);
         sprintf(queryString, "lights[%d].Color", i);
         lightLocs[i].ColorLoc = GetVarLocation(queryString);
+        sprintf(queryString, "lights[%d].Angle", i);
+        lightLocs[i].AngleLoc = GetVarLocation(queryString);
         sprintf(queryString, "lights[%d].Active", i);
         lightLocs[i].ActiveLoc = GetVarLocation(queryString);
 
-        Light l(vec3(0),vec3(0),LIGHT_POINT,vec3(1),false);
-        if(lightLocs[i].TypeLoc != -1)
+        Light l(vec3(0),vec3(0),LIGHT_POINT,vec3(1),0,false);
+        if(HasLights(i))
             SetLight(&l, i);
     }
     
@@ -321,18 +325,24 @@ void ShaderProgram::SetLight(Light *ld, int index)
     if(index >= 64)
         logger.FatalError("light index too high");
         
-    if(lightLocs[0].TypeLoc != -1) //check if this light array exists at all
+    if(this->HasLights())
     {
         this->Use();
         
         SetInt(lightLocs[index].TypeLoc, ld->Type);
         SetVec3(lightLocs[index].PosLoc, ld->Pos);
         SetVec3(lightLocs[index].DirLoc, ld->Dir);
+        SetFloat(lightLocs[index].AngleLoc, ld->Angle);
         SetVec3(lightLocs[index].ColorLoc, ld->Color);
         SetBool(lightLocs[index].ActiveLoc, ld->Active);
-        logger.Info("found");
+        //logger.Info("found");
     }
     else
         logger.Info("LIGHTS ARRAY NOT FOUND IN SP!");
 
+}
+
+bool ShaderProgram::HasLights(int index)
+{
+    return this->lightLocs[index].TypeLoc != -1;
 }

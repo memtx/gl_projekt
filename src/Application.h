@@ -174,10 +174,13 @@ private:
 public:
     // Pointer to the GLFW window
 	GLFWwindow *window;
+    Scene *lastScene;
     Scene *rootScene;
     std::vector<Scene*> scenes = std::vector<Scene*>(); 
     Transform *controlledTransform;
     Camera *cam;
+
+    static const char* modelNames[];
 
     float globalLightIntensity;
     double deltaTime;
@@ -200,11 +203,11 @@ public:
     void RemoveObjectExternally(int id);
     DrawableObject* GetObjectExternally(int id);
 
+    void CurrentSceneLightCheck();
     void SetGlobalLightIntensity(float intensity);
     void SetAttenuationMultiplier(float mult);
 
-    void (*testCallback)();
     std::function<void()> callback_preDraw;
-    std::function<void()> callback_postDraw;    
+    std::function<void()> callback_postDraw;
     void (*callback_keyPress)(GLFWwindow* window, int key, int scancode, int action, int mods); //has to be set before running app->init()!!!!!
 } app;

@@ -32,6 +32,7 @@ public:
     void DeleteLight(Light* light);
     void UnloadLights(std::vector<ShaderProgram*> sps);
     void LoadLights(std::vector<ShaderProgram*> sps);
+    void UpdateLights(std::vector<ShaderProgram*> sps);
 
     DrawableObject* GetObject(int id);
     void DrawSkybox();

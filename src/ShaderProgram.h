@@ -29,6 +29,7 @@ struct LightLoc
     GLint DirLoc; //vec3
     GLint ColorLoc; //vec3
     GLint TypeLoc; //int : POINT, DIR, SPOT
+    GLint AngleLoc; //float
     GLint ActiveLoc; //bool
 };
 
@@ -54,7 +55,7 @@ private:
     GLint projMatLoc;
     GLint unixSecsLoc;
 
-    LightLoc lightLocs[MAX_LIGHTS];
+    std::vector<LightLoc> lightLocs;
 
     GLint cameraPosLoc;
 
@@ -81,6 +82,7 @@ public:
 
     void SetAmbientStrength(float normalizedStrength);
     void SetLight(Light *ld, int index);
+    bool HasLights(int index = 0);
 
     void UseCamera(Camera *c);
 

@@ -107,6 +107,7 @@ void Application::Init(int width, int height, float fov, const char *windowName)
 
 	srand(time(NULL));
     rootScene = nullptr;
+	lastScene = nullptr;
 
 	glfwSetCursorPosCallback(this->window, input.cursor_callback);
 	glfwSetKeyCallback(this->window, input.keypress_callback); //callback is set so I can't change it later, even with a pointer
@@ -114,7 +115,6 @@ void Application::Init(int width, int height, float fov, const char *windowName)
 	glfwSetWindowSizeCallback(this->window, input.resize_callback);
 	glfwSetScrollCallback(this->window, input.scroll_callback);
 }
-
 
 void Application::LoadModels() 
 {
@@ -142,9 +142,39 @@ void Application::LoadModels()
 	models[MDL_WHITEBOARD] = new Model(whiteboard, sizeof(whiteboard), L_3COORD3NORMAL2UV, {textures[TEX_WHITEBOARD_ALBEDO]});
 	models[MDL_DOOR] = new Model(SM_Door, sizeof(SM_Door), L_3COORD3NORMAL2UV, {textures[TEX_DOOR_ALBEDO]});
 	models[MDL_DOORFRAME] = new Model(SM_DoorFrame, sizeof(SM_DoorFrame), L_3COORD3NORMAL2UV, {textures[TEX_DOOR_ALBEDO]});
-	models[MDL_DOORFRAME] = new Model(terrain, sizeof(terrain), L_3COORD3NORMAL2UV, {textures[TEX_GRASS_ALBEDO]});
+	models[MDL_TERRAIN] = new Model(terrain, sizeof(terrain), L_3COORD3NORMAL2UV, {textures[TEX_GRASS_ALBEDO]});
 	
 }
+
+const char* Application::modelNames[] =
+{
+	"MDL_TRIANGLE",
+    "MDL_TREE",
+	"MDL_LOGIN",
+	"MDL_BUSHES",
+	"MDL_PLAIN",
+    "MDL_PLAIN_TEX",
+	"MDL_SPHERE",
+    "MDL_EARTH",
+    "MDL_SUN",
+    "MDL_MOON",
+    "MDL_CLOCK",
+    "MDL_DINO",
+    "MDL_DINO_TEX",
+    "MDL_SUZY_FLAT",
+    "MDL_SUZY_SMOOTH",
+    "MDL_SHREK",
+    "MDL_FIONA",
+    "MDL_TOILET",
+    "MDL_SKYBOX",
+    "MDL_CLASSROOM",
+    "MDL_WHITEBOARD",
+    "MDL_DOOR",
+    "MDL_DOORFRAME",
+    "MDL_JOOMBA",
+    "MDL_TERRAIN",
+};
+
 
 void Application::LoadShaders()
 {
@@ -263,7 +293,6 @@ void Application::LoadMaterials()
 		->AddProperty("specularPower", 16)
 		->AddProperty("attenuationFactors", vec3(1,0.09, 0.332));
 
-
 	materials[MAT_BPTEXTURED]
 		->SetProperty("attenuationFactors", vec3(0.1635, 0.0147, 0.0542))
 		->AddProperty("specularStrength", 0.05f);
@@ -300,18 +329,17 @@ void Application::SetAttenuationMultiplier(float mult)
 void Application::LoadObjects()  
 {
 	//======== special transforms ===========
-	controlledTransform = new Transform(vec3(0,2,4), vec3(0), vec3(1));
+	controlledTransform = new Transform(vec3(0,1,0), vec3(45,0,0), vec3(1));
 	//controlledTransform->Scale(vec3(0.1));
 	//.Rotate(vec3(-45,0,0));   
-	
-	controlledTransform->onChange = [](Transform* t)
-	{
-
-		logger.Info("ct pos: [%f, %f, %f]", t->GetPos().x, t->GetPos().y, t->GetPos().z); 
-	};
-	
-	controlledTransform->onChange(controlledTransform);
-
+	/*
+	controlledTransform->onChange.Subscribe(
+		[](Transform* t)
+		{
+			logger.Info("ct pos: [%f, %f, %f]", t->GetPos().x, t->GetPos().y, t->GetPos().z); 
+		}
+	);
+	*/
 	//========== objects =============
 	for(int i=0; i<4; i++) 
 		scenes.push_back(new Scene());
@@ -356,7 +384,7 @@ void Application::LoadObjects()
 	*/
 	//scenes[2]->AddObject(new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], controlledTransform, materials[MAT_FULLBRIGHT_VERTCOLORED]));
 	//scenes[2]->AddObject(new DrawableObject(models[MDL_PLAIN_TEX], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,-1,0)),  materials[MAT_BPTEXTURED], std::vector<AbstractTexture*>{textures[TEX_TEST]} ));
-	scenes[2]->AddObject(new DrawableObject(models[MDL_TOILET], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,3)), materials[MAT_BPTEXTURED] ));
+	//scenes[2]->AddObject(new DrawableObject(models[MDL_TOILET], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,3)), materials[MAT_BPTEXTURED] ));
 	
 	scenes[3]->AddObject(new DrawableObject(models[MDL_SHREK], shaderPrograms[SP_BPLIGHTS], Transform(vec3(-1,0,1)), materials[MAT_BPTEXTURED] ));
 	scenes[3]->AddObject(new DrawableObject(models[MDL_FIONA], shaderPrograms[SP_BPLIGHTS], Transform(vec3(0,0,2)), materials[MAT_BPTEXTURED] ));
@@ -372,15 +400,42 @@ void Application::LoadObjects()
 
 	scenes[3]->SetSkybox(new DrawableObject(models[MDL_SKYBOX], shaderPrograms[SP_SKYBOX], Transform(), nullptr));
 
-	scenes[3]->AddLight(new Light(vec3(0,1,0), vec3(0)));
-	scenes[3]->AddLight(new Light(vec3(10,1,0), vec3(0)));
-	scenes[3]->AddLight(new Light(vec3(0), vec3(1), LIGHT_DIRECTIONAL));
+	//Light *controlledLight = new Light(vec3(0,1,0), vec3(0));
+	//controlledLight->BindToTransform(controlledTransform);
+	//scenes[3]->AddLight(controlledLight);
+	DrawableObject *DirLightObj = new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], Transform(vec3(0, 200, -200), vec3(45,0,0),vec3(10)), materials[MAT_FULLBRIGHT_VERTCOLORED]);
+	const float inverseSunSpeed = 6; //temp,   higher == slower
+	scenes[3]->AddObject(new DrawableObject(nullptr, shaderPrograms[SP_BPLIGHTS], DynamicTransform(DT_LINEAR_ROTATE, Transform(),vec3(0,1 / inverseSunSpeed,0),360*inverseSunSpeed), nullptr,
+	{DirLightObj}));
 
-	rootScene->LoadLights(shaderPrograms);
+	Light *dirLight = new Light(vec3(0), vec3(1,1,0), LIGHT_DIRECTIONAL);
+	scenes[3]->AddLight(dirLight);
+	dirLight->BindToTransform(DirLightObj->transform);
+	
+	
+	scenes[3]->AddObject(new DrawableObject(models[MDL_JOOMBA], shaderPrograms[SP_BPLIGHTS], controlledTransform, materials[MAT_BPTEXTURED]));
+
+	Light *spotLight = new Light(vec3(10,1,0), vec3(0), LIGHT_SPOT);
+	spotLight->BindToTransform(controlledTransform);
+	scenes[3]->AddLight(spotLight);
+	scenes[3]->AddObject(new DrawableObject(models[MDL_JOOMBA], shaderPrograms[SP_BPLIGHTS], Transform(spotLight->Pos)));
+	controlledTransform->onChange.Call(controlledTransform);
+
+
 }
 
+void Application::CurrentSceneLightCheck()
+{
+	if(lastScene != rootScene)
+	{
+		if(lastScene)
+			lastScene->UnloadLights(shaderPrograms);
 
-//todo: scene changing (lights unloading)
+		lastScene = rootScene;
+
+		rootScene->LoadLights(shaderPrograms);
+	}
+}
 
 void Application::RunLoop()
 { 
@@ -396,8 +451,12 @@ void Application::RunLoop()
 		deltaTime = currentFrame - lastFrame;
 		lastFrame = currentFrame;  
 
+		CurrentSceneLightCheck();
+
 		DynamicTransform::UpdateDynamicTransforms(deltaTime);
 		Move::StepAll();
+
+		rootScene->UpdateLights(shaderPrograms);
 
 		DrawableObject::ClearActiveShader();
 
@@ -433,9 +492,9 @@ void Application::RunLoop()
 			logger.PrintCounters();
 			frameCount = 0;
         }
-
 	}
-		 
+
+
 	glfwDestroyWindow(this->window);
 	glfwTerminate();
 	exit(EXIT_SUCCESS);
@@ -457,6 +516,7 @@ void Application::RemoveObjectExternally(int objectId)
 {
 	this->rootScene->DeleteObject(objectId);
 }
+
 
 DrawableObject* Application::GetObjectExternally(int objectId)
 {

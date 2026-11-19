@@ -109,6 +109,18 @@ void Scene::DeleteLight(Light* light)
     lights.erase(std::find(lights.begin(), lights.end(), light));
 }
 
+void Scene::UpdateLights(std::vector<ShaderProgram*> sps)
+{
+    
+    for(int i=0; i<lights.size(); i++)
+    {
+        for(auto sp : sps)
+            if(lights[i]->changed && sp->HasLights())
+                sp->SetLight(lights[i], i);
+        lights[i]->changed = false;
+    }   
+}
+
 void Scene::LoadLights(std::vector<ShaderProgram*> sps)
 {
 	for(auto sp : sps)
@@ -118,7 +130,7 @@ void Scene::LoadLights(std::vector<ShaderProgram*> sps)
 
 void Scene::UnloadLights(std::vector<ShaderProgram*> sps)
 {
-    Light offLight(vec3(0), vec3(0), LIGHT_POINT, vec3(1), false);
+    Light offLight = Light::EmptyLight();
     for(auto sp : sps)
         for(int i=0; i<MAX_LIGHTS; i++)
             sp->SetLight(&offLight, i);

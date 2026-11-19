@@ -17,7 +17,7 @@ Transform::Transform(vec3 t, vec3 r, vec3 s, mat4 m)
     
     mat = mat4(1);
 
-    onChange = nullptr;
+    onChange = Event<Transform*>();
 
     this->Translate(t);
     this->Rotate(r);
@@ -115,8 +115,7 @@ void Transform::ResetTransforms(vec3 t, vec3 r, vec3 s, mat4 m)
     if(m != mat4(1))
         mat = m;
         
-    if(onChange)
-        onChange(this);
+    onChange.Call(this);
 }
 
 void Transform::ResetTransforms(Transform t)
@@ -134,8 +133,7 @@ void Transform::ResetTransforms(Transform t)
     if(t.mat != mat4(1))
         mat = t.mat;
 
-    if(onChange)
-        onChange(this);
+    onChange.Call(this);
 }
 
 Transform& Transform::Rotate(vec3 r) //Ideálně rotovat po osách zvlášť. Pro transformace At -> S1 -> R1 -> T1 -> R2  zapíšeme matematicky jako An = R2 T1 R1 S1 At (nebo naopak ale transponované)
@@ -146,8 +144,9 @@ Transform& Transform::Rotate(vec3 r) //Ideálně rotovat po osách zvlášť. Pr
     mat = glm::rotate(mat, r.y*DEG2RADIAN, glm::vec3(0.0f,1.0f,0.0f));
     mat = glm::rotate(mat, r.z*DEG2RADIAN, glm::vec3(0.0f,0.0f,1.0f));
 
-    if(onChange)
-        onChange(this);
+    onChange.Call(this);
+    for(Transform *child : children)
+        child->Rotate(vec3(0));
 
     return *this;
 }
@@ -157,8 +156,7 @@ Transform& Transform::Scale(vec3 s)
     this->scale *= s; 
     mat = glm::scale(mat, s); 
 
-    if(onChange)
-        onChange(this);
+    onChange.Call(this);
 
    return *this;
 }
@@ -168,8 +166,7 @@ Transform& Transform::Translate(vec3 t)
     this->pos += t; 
     mat = glm::translate(mat, t); 
 
-    if(onChange)
-        onChange(this);
+    onChange.Call(this);
 
     return *this;
 }

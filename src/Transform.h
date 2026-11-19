@@ -5,10 +5,15 @@
 #include <glm/common.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
+#include "Event.h"
+
 typedef glm::vec3 vec3;
 typedef glm::mat4 mat4;
 
 class Move;
+
+template <typename T>
+class Event;
 
 class Transform
 {
@@ -23,9 +28,13 @@ private:
     mat4 mat; //holding current object's transforms
 public:
     mat4 resultMat; //holding the transforms after processing with root
-    void (*onChange)(Transform *t);
+    //void (*onChange)(Transform *t);
+    //void lambda [](Transform *trn)->void
+    Event<Transform*> onChange;
 
     const vec3 GetPos(){ return mat*glm::vec4(vec3(0),1); } //so smart, instant ego boost
+    const vec3 GetDir() {return vec3(resultMat[2][0],resultMat[2][1], resultMat[2][2]); }
+    
     const vec3 GetRot(){ return rot; }
     const vec3 GetScale(){ return scale; }
     //void SetPos(vec3 p) { pos=p; }; //currently don't know how, and don't have enough time to dilly-dally with QOL features

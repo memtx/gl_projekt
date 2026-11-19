@@ -1,5 +1,7 @@
 #version 330 core
 
+#define DEG2RADIAN 0.0174533f
+
 uniform float ambientStrength = 0.2f;
 uniform float specularStrength = 0.5f;
 uniform int specularPower = 32;
@@ -11,6 +13,7 @@ struct Light
     vec3 Pos;
     vec3 Dir;
     vec3 Color;
+    float Angle;
     int Type; // POINT, DIR, SPOT
     bool Active;
 };
@@ -87,6 +90,24 @@ void main()
             }
             case 2: // SPOT
             {
+                float att = attenuation(distance(lights[i].Pos,fragPos), attenuationFactors.x, attenuationFactors.y, attenuationFactors.z);
+                
+                vec3 lightDir = normalize(lights[i].Dir);
+                float diff = max(dot(norm, lightDir), 0);
+                
+                vec3 viewDir = normalize(cameraPos - fragPos);
+                vec3 halfwayDir = normalize(lightDir+viewDir);
+
+                float spec = pow(max(dot(norm, halfwayDir), 0.0), specularPower);
+                
+                if(dot( lightDir, normalize(lights[i].Pos-fragPos)) > cos(DEG2RADIAN*lights[i].Angle))
+                {
+                    maxAttenuation = max(att, maxAttenuation);
+
+                    diffTotal += diff*att;
+                    specTotal += spec*att;
+                }
+
                 break;
             }
         }
@@ -96,6 +117,8 @@ void main()
     vec3 diffuse = diffTotal * vec3(1, 1, 1)*0.6; //diffuse light color
     vec3 specular = specularStrength *specTotal * vec3(1,1,1); //specular light color                
     
+
+
     //diffuse = (vec3(0.3));
     //maxAttenuation = 1;
     //specular = vec3(1);
@@ -104,7 +127,8 @@ void main()
     //float refl = dot(reflect(I, norm), lightDir);
     
     //if(objectColor == vec3(-1))
-    ambient *= maxAttenuation;
+    
+    //ambient *= maxAttenuation;
     FragColor = texture(texture0, texCoord)*vec4((ambient+diffuse+specular), 1);
 
 }

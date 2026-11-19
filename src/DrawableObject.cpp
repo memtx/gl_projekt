@@ -33,7 +33,6 @@ DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform* t,
         AddChild(child);
 }
 
-
 //not using pointers is fine, the transform gets deleted by the destructor (scene must be non-ptr though)
 DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, Transform t, Material *objectMaterial, std::vector<DrawableObject*> childrenVec)
 {
@@ -158,7 +157,6 @@ void DrawableObject::Draw() //first draw parent, then children. I guess openGL h
     {
         activeShaderProgram->ApplyMaterial(this->material);
     }
-    
 
     if(activeModel != model && model)
     {
@@ -175,7 +173,6 @@ void DrawableObject::Draw() //first draw parent, then children. I guess openGL h
             model->textures[i]->bindToTextureIndex(i);
         }
     
-
         logger.countDraws++;
         glStencilFunc ( GL_ALWAYS , this->GetID(), 0xFF );
         glDrawArrays(activeModel->gl_drawType,0, activeModel->dataSize);

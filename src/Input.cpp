@@ -128,7 +128,8 @@ void Input::keypress_callback(GLFWwindow *window, int key, int scancode, int act
 		if(Input::modelIdx >= AppModels::MDL_COUNT)
 			Input::modelIdx = 0;
 
-		logger.Info("model placement index: %d", Input::modelIdx);
+		
+		logger.Info("model placement index: %d (%s)", Input::modelIdx, Application::modelNames[Input::modelIdx]);
 	}
 
 	if(IsKeyPressed(GLFW_KEY_KP_8))
@@ -137,7 +138,7 @@ void Input::keypress_callback(GLFWwindow *window, int key, int scancode, int act
 		if(Input::modelIdx < 0)
 			Input::modelIdx = AppModels::MDL_COUNT-1;
 	
-		logger.Info("model placement index: %d", Input::modelIdx);
+		logger.Info("model placement index: %d (%s)", Input::modelIdx, Application::modelNames[Input::modelIdx]);
 	}
 	//========
 	if(IsKeyPressed(GLFW_KEY_KP_9))
