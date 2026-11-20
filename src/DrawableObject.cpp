@@ -1,10 +1,8 @@
 #include "DrawableObject.h"
 
-DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform t, Material *objectMaterial, std::vector<DrawableObject*> childrenVec)
+DrawableObject::DrawableObject(Model *m, DynamicTransform t, std::vector<DrawableObject*> childrenVec)
 {
     model = m;
-    shaderProgram = sp;
-    material = objectMaterial;
 
     objectID = -1;
 
@@ -19,12 +17,10 @@ DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform t, 
     nonHeapTransformShouldDelete = true;
 }
 
-DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform* t, Material *objectMaterial, std::vector<DrawableObject*> childrenVec)
+DrawableObject::DrawableObject(Model *m, DynamicTransform* t, std::vector<DrawableObject*> childrenVec)
 {
     model = m;
-    shaderProgram = sp;
     transform = t;
-    material = objectMaterial;
 
     objectID = -1;
 
@@ -34,11 +30,9 @@ DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, DynamicTransform* t,
 }
 
 //not using pointers is fine, the transform gets deleted by the destructor (scene must be non-ptr though)
-DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, Transform t, Material *objectMaterial, std::vector<DrawableObject*> childrenVec)
+DrawableObject::DrawableObject(Model *m, Transform t, std::vector<DrawableObject*> childrenVec)
 {
     model = m;
-    shaderProgram = sp;
-    material = objectMaterial;
     
     objectID = -1;
 
@@ -52,12 +46,10 @@ DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, Transform t, Materia
     nonHeapTransformShouldDelete = true;
 }
 
-DrawableObject::DrawableObject(Model *m, ShaderProgram *sp, Transform* t, Material *objectMaterial, std::vector<DrawableObject*> childrenVec)
+DrawableObject::DrawableObject(Model *m, Transform* t, std::vector<DrawableObject*> childrenVec)
 {
     model = m;
-    shaderProgram = sp;
     transform = t;
-    material = objectMaterial;
 
     objectID = -1;
 
@@ -143,30 +135,34 @@ DrawableObject* DrawableObject::GetChild(int id)
 
 void DrawableObject::Draw() //first draw parent, then children. I guess openGL handles the triangle draw order?
 {
-    if(activeShaderProgram != shaderProgram)
-    {
-        activeShaderProgram = shaderProgram;
-        activeShaderProgram->Use();  
-    }
-
-    size_t t = time(NULL);
-    shaderProgram->SetUnixTime(t);
-    shaderProgram->SetTransform(transform);
-    
-    if(this->material != nullptr)
-    {
-        activeShaderProgram->ApplyMaterial(this->material);
-    }
-
-    if(activeModel != model && model)
-    {
-        activeModel = model;
-        activeModel->bindVAO();
-        logger.countVAOBinds++;
-    }
+    if(transform->GetParent() == nullptr)
+        transform->RecalculateMatrix();
 
     if(model)
     {
+
+        if(activeShaderProgram != model->shaderProgram)
+        {
+            activeShaderProgram = model->shaderProgram;
+            activeShaderProgram->Use();  
+        }
+
+        size_t t = time(NULL);
+        activeShaderProgram->SetUnixTime(t);
+        activeShaderProgram->SetTransform(transform);
+        
+        if(this->model->material != nullptr)
+        {
+            activeShaderProgram->ApplyMaterial(this->model->material);
+        }
+
+        if(activeModel != model)
+        {
+            activeModel = model;
+            activeModel->bindVAO();
+            logger.countVAOBinds++;
+        }
+
 
         for(int i=0; i<model->textures.size(); i++)
         {
@@ -178,6 +174,7 @@ void DrawableObject::Draw() //first draw parent, then children. I guess openGL h
         glDrawArrays(activeModel->gl_drawType,0, activeModel->dataSize);
         //případně někdy dát pro optimalizaci drawElements() //místo formátu 3 vertexů == trojúhelník, je rozdělený na indexy a vrcholy
     }
+
     for(DrawableObject *child : children)
         child->Draw();
     //model->unbindVAO();

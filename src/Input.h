@@ -3,8 +3,10 @@
 #include "Application.h"
 #include "CircularBuffer.h"
 #include "Move.h"
+#include "Light.h"
 
 class Application;
+class Light;
 
 struct RGBA
 {
@@ -36,6 +38,7 @@ public:
     static int selectedObjId;
     static InterractionMode interractionMode;
     static CircularBuffer<vec3> clickedPoints;
+    static Light *flashlight;
 
     static void processKeyInputs();
     static bool IsKeyPressed(int GLFWKEY);

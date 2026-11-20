@@ -4,8 +4,12 @@
 
 #include "Application.h"
 #include "AbstractTexture.h"
+#include "ShaderProgram.h"
+#include "Material.h"
 
 class AbstractTexture;
+class ShaderProgram;
+class Material;
 
 enum ModelDataLayout
 {
@@ -26,8 +30,11 @@ public:
     const ModelDataLayout modelLayout;
     const size_t dataSize;
     std::vector<AbstractTexture*> textures;
+    
+    ShaderProgram *shaderProgram;
+    Material *material;
 
-    Model(const float *data, int sizeOfData, ModelDataLayout modelDataLayout = ModelDataLayout::L_3COORD3NORMAL, std::vector<AbstractTexture*> textures = std::vector<AbstractTexture*>(),GLenum gl_drawType = GL_TRIANGLES);
+    Model(const float *data, int sizeOfData, ModelDataLayout modelDataLayout = ModelDataLayout::L_3COORD3NORMAL, std::vector<AbstractTexture*> textures = std::vector<AbstractTexture*>(), ShaderProgram *sp = nullptr, Material *mat = nullptr, GLenum gl_drawType = GL_TRIANGLES);
     void bindVAO();
     static void unbindVAO();
 };

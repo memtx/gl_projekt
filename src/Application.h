@@ -77,6 +77,7 @@ enum AppModels
     MDL_FIONA,
     MDL_TOILET,
     MDL_SKYBOX,
+    MDL_SKYBOX_NIGHT,
     MDL_CLASSROOM,
     MDL_WHITEBOARD,
     MDL_DOOR,
@@ -139,9 +140,10 @@ enum Materials
     MAT_BLINNPHONG,
     MAT_REFLECTOR,
     MAT_BPATTENUATION,
-    MAT_BPATTENUATION_GREEN,
+    MAT_OBJCOLOR_GREEN,
     MAT_BPATTENUATION_NORM,
     MAT_BPTEXTURED,
+    MAT_BPVERTCOLORED,
     MAT_COUNT
 };
 
@@ -156,6 +158,7 @@ enum Textures
     TEX_WHITEBOARD_ALBEDO,
     TEX_DOOR_ALBEDO,
     TEX_SKYBOX,
+    TEX_SKYBOX_NIGHT,
     TEX_JOOMBA_ALBEDO,
     TEX_GRASS_ALBEDO,
     TEX_COUNT
@@ -199,7 +202,7 @@ public:
 
     vec3 Unproject(vec3 pos);
 
-    void AddObjectExternally(int modelIdx, int shaderIdx, Transform t, int materialIdx);
+    void AddObjectExternally(int modelIdx, Transform t );
     void RemoveObjectExternally(int id);
     DrawableObject* GetObjectExternally(int id);
 

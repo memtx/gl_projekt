@@ -42,6 +42,7 @@ public:
     void SetFov(float fov);
     vec2 GetAspectRatio() {return aspectRatio; }
     void SetAspectRatio(int width, int height);
+    vec3 GetDir(){ return cameraFront * vec3(-1,-1,-1); } 
 
     mat4 getView() {return view;}
     mat4 getProjection() {return projection;}

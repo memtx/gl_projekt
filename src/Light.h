@@ -4,9 +4,10 @@
 
 #include "Application.h"
 #include "Transform.h"
+#include "Camera.h"
 
 class Transform;
-
+class Camera;
 
 typedef glm::vec3 vec3;
 
@@ -31,5 +32,6 @@ public:
     static Light EmptyLight() {return Light(vec3(0), vec3(0), LIGHT_POINT, vec3(1), 0, false); }
     Light(vec3 pos, vec3 dir, LightType type = LightType::LIGHT_POINT, vec3 color = vec3(1), float angle = 30, bool active = true);
 
-    void BindToTransform(Transform *t);
+    void BindToTransformable(Transform *t);
+    void BindToTransformable(Camera *c);
 };

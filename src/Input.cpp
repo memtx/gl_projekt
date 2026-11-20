@@ -9,7 +9,7 @@ vec2 Input::prevCursor = vec2(-1);
 float Input::sensitivity = 0.05;
 int Input::modelIdx = MDL_JOOMBA;
 int Input::selectedObjId = -1;
-
+Light *Input::flashlight = nullptr;
 
 bool Input::IsKeyPressed(int GLFWKEY)
 {
@@ -58,10 +58,10 @@ void Input::processKeyInputs() //every frame, checks if held
 		app.controlledTransform->Translate(vec3(0,-0.1,0));
 
 	if(IsKeyPressed(GLFW_KEY_U))
-		app.controlledTransform->Rotate(vec3(0,-0.3,0));
+		app.controlledTransform->Rotate(vec3(0,-0.7,0));
 		
 	if(IsKeyPressed(GLFW_KEY_O))
-		app.controlledTransform->Rotate(vec3(0,0.3,0));
+		app.controlledTransform->Rotate(vec3(0,0.7,0));
 		
 	if(IsKeyPressed(GLFW_KEY_N))
 		app.controlledTransform->Scale(vec3(1.1));
@@ -76,6 +76,17 @@ void Input::keypress_callback(GLFWwindow *window, int key, int scancode, int act
 {
 
 	printf("key_callback [%c (%d),%d,%d,%d] \n", key, key, scancode, action, mods);
+	
+	if(IsKeyPressed(GLFW_KEY_F))
+	{
+		if(flashlight)
+		{
+			flashlight->Active = !flashlight->Active;
+			flashlight->changed = true;
+		}
+		printf("light toggled\n");
+	}
+
 	//============
 
 	if(IsKeyPressed(GLFW_KEY_KP_ADD))
@@ -84,7 +95,8 @@ void Input::keypress_callback(GLFWwindow *window, int key, int scancode, int act
 		//app.SetGlobalLightIntensity(app.globalLightIntensity);
 		app.SetAttenuationMultiplier(app.globalLightIntensity);
 
-		printf("light increased\n");
+		logger.Info("light increased (%f)", app.globalLightIntensity);
+		//printf("light increased\n");
 	}
 
 	if(IsKeyPressed(GLFW_KEY_KP_SUBTRACT))
@@ -92,7 +104,8 @@ void Input::keypress_callback(GLFWwindow *window, int key, int scancode, int act
 		app.globalLightIntensity *= 1/1.1;
 		app.SetAttenuationMultiplier(app.globalLightIntensity);
 		//app.SetGlobalLightIntensity(app.globalLightIntensity);
-		printf("light lowered\n");
+		
+		logger.Info("light lowered (%f)", app.globalLightIntensity);
 	}
 
 	//============
@@ -204,7 +217,7 @@ void Input::button_callback(GLFWwindow *window, int button, int action, int mode
 				}
 				case InterractionMode::IM_OBJECT_ADD:
 				{
-					app.AddObjectExternally(modelIdx,AppShaderPrograms::SP_BPTEXTURED, Transform(coords), Materials::MAT_BPTEXTURED);
+					app.AddObjectExternally(modelIdx, Transform(coords) );
 
 					logger.Info("RGBA: %d/%d/%d/(%d) | depth: %f | obj id: %d | pos: %.3f/%.3f/%.3f", color.r, color.g, color.b,color.a, depth, objectID, coords.x, coords.y, coords.z);
 					break;

@@ -12,7 +12,7 @@ Light::Light(vec3 pos, vec3 dir, LightType type, vec3 color, float angle, bool a
     this->changed = true;
 }
 
-void Light::BindToTransform(Transform *t)
+void Light::BindToTransformable(Transform *t)
 {
     t->onChange.Subscribe(
         [this](Transform *tr)
@@ -22,4 +22,18 @@ void Light::BindToTransform(Transform *t)
             this->changed = true; 
         }
     );
+    t->onChange.Call(t);
+}
+
+void Light::BindToTransformable(Camera *c)
+{
+    c->viewUpdate->Subscribe(
+        [this](Camera *cam)
+        {
+            this->Pos = cam->GetPos(); 
+            this->Dir = cam->GetDir();//*vec3(1,-1,1); 
+            this->changed = true; 
+        }
+    );
+    c->viewUpdate->Call(c);
 }

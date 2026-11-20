@@ -18,10 +18,10 @@ int main(void)
 {
 	app.Init(800, 600, 60.0f, "ZPG Projekt");
 
+	app.LoadMaterials();
+	app.LoadShaders();
 	app.LoadTextures();
 	app.LoadModels();
-	app.LoadShaders();
-	app.LoadMaterials();
 	app.LoadObjects();
 
 

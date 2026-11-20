@@ -217,9 +217,6 @@ void ShaderProgram::SetTransform(Transform *t)
         logger.FatalError("Transform not set!");
         return;
     }
-    
-    if(t->GetParent() == nullptr)
-        t->RecalculateMatrix();
 
     //OnUpdateProjection(cameraProj);
     //OnUpdateView(cameraView);
