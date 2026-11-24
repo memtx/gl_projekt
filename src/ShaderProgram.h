@@ -28,6 +28,7 @@ struct LightLoc
     GLint PosLoc; //vec3
     GLint DirLoc; //vec3
     GLint ColorLoc; //vec3
+    GLint AttenuationLoc; //vec3
     GLint TypeLoc; //int : POINT, DIR, SPOT
     GLint AngleLoc; //float
     GLint ActiveLoc; //bool

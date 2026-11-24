@@ -2,35 +2,56 @@
 
 void DynamicTransform::UpdateDynamicTransforms(float deltaTime)
 {
-    for(DynamicTransform* t : DynamicTransform::transforms)
+    for(DynamicTransform* tr : DynamicTransform::transforms)
     {
-        switch(t->trType)
+        switch(tr->trType)
         {
             case DT_LINEAR_ROTATE:
             {
-                t->Rotate(t->trIncrement);
-                t->trCurrentCount++;
-                if(t->trCurrentCount > t->trCountToLoop)
+                tr->Rotate(tr->trParams);
+                tr->trCurrentCount++;
+                if(tr->trCurrentCount > tr->trCountToLoop)
                 { 
-                    t->ResetTransforms(*t);
-                    t->trCurrentCount = 0;
+                    tr->ResetTransforms(*tr);
+                    tr->trCurrentCount = 0;
                 }
                 break;
             }
+            case DT_LINEAR_WANDER:
+            {
+                
+                if(tr->GetMoveCount() == 0)
+                {
+                    int x = static_cast<int>(round(tr->trParams.x));
+                    int y = static_cast<int>(round(tr->trParams.y));
+                    int z = static_cast<int>(round(tr->trParams.z));
+
+                    tr->trStart->Translate(vec3(0));
+                    Transform nextPos = Transform(vec3(tr->trStart->GetPos()+vec3(rand()%(2*x)-x, rand()%(2*y)-y, rand()%(2*z)-z)));
+                    tr->AddMove(new Move(tr,tr->GetPos(), nextPos, tr->trCountToLoop));
+                }
+                
+            }
+
+
         }
     }
 }
 
 std::vector<DynamicTransform*> DynamicTransform::transforms = std::vector<DynamicTransform*>();
 
-DynamicTransform::DynamicTransform(DynTransformType DT_TYPE, Transform beginTransform, vec3 increment, int incrementCount)
+DynamicTransform::DynamicTransform(DynTransformType DT_TYPE, Transform beginTransform, vec3 increment, float incrementCount)
 {
 
     
     this->trType = DT_TYPE;
+    beginTransform.RecalculateMatrix();
     this->trStart = new Transform(beginTransform);
+
     this->ResetTransforms(*trStart);
-    this->trIncrement = increment;
+
+    this->RecalculateMatrix(this->GetParent());
+    this->trParams = increment;
 
     this->trCountToLoop = incrementCount;
     this->trCurrentCount = 0;

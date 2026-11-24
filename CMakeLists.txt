@@ -117,6 +117,7 @@ add_executable(zpgproj
     src/Light.h
     src/Move.cpp
     src/Light.cpp
+    src/BezierMove.cpp
 
 )
 

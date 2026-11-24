@@ -92,8 +92,8 @@ void Input::keypress_callback(GLFWwindow *window, int key, int scancode, int act
 	if(IsKeyPressed(GLFW_KEY_KP_ADD))
 	{
 		app.globalLightIntensity *= 1.1;
-		//app.SetGlobalLightIntensity(app.globalLightIntensity);
-		app.SetAttenuationMultiplier(app.globalLightIntensity);
+		app.SetGlobalLightIntensity(app.globalLightIntensity);
+		//app.SetAttenuationMultiplier(app.globalLightIntensity);
 
 		logger.Info("light increased (%f)", app.globalLightIntensity);
 		//printf("light increased\n");
@@ -102,8 +102,8 @@ void Input::keypress_callback(GLFWwindow *window, int key, int scancode, int act
 	if(IsKeyPressed(GLFW_KEY_KP_SUBTRACT))
 	{
 		app.globalLightIntensity *= 1/1.1;
-		app.SetAttenuationMultiplier(app.globalLightIntensity);
-		//app.SetGlobalLightIntensity(app.globalLightIntensity);
+		//app.SetAttenuationMultiplier(app.globalLightIntensity);
+		app.SetGlobalLightIntensity(app.globalLightIntensity);
 		
 		logger.Info("light lowered (%f)", app.globalLightIntensity);
 	}

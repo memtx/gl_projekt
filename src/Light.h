@@ -25,12 +25,14 @@ public:
     vec3 Pos;
     vec3 Dir;
     vec3 Color;
+    vec3 Attenuation;
     LightType Type; //POINT, DIR, SPOT
     float Angle;
     bool Active;
 
-    static Light EmptyLight() {return Light(vec3(0), vec3(0), LIGHT_POINT, vec3(1), 0, false); }
-    Light(vec3 pos, vec3 dir, LightType type = LightType::LIGHT_POINT, vec3 color = vec3(1), float angle = 30, bool active = true);
+    const static vec3 DefaultAttenuation() { return vec3(0.1635, 0.0147, 0.0542); }
+    const static Light EmptyLight() {return Light(vec3(0), vec3(0), LIGHT_POINT, vec3(1), vec3(0.1635, 0.0147, 0.0542), 0, false); }
+    Light(vec3 pos, vec3 dir, LightType type = LightType::LIGHT_POINT, vec3 color = vec3(1), vec3 attenuation = DefaultAttenuation(), float angle = 30, bool active = true);
 
     void BindToTransformable(Transform *t);
     void BindToTransformable(Camera *c);

@@ -1,6 +1,6 @@
 #include "Light.h"
 
-Light::Light(vec3 pos, vec3 dir, LightType type, vec3 color, float angle, bool active)
+Light::Light(vec3 pos, vec3 dir, LightType type, vec3 color, vec3 attenuation, float angle, bool active)
 {
     this->Pos = pos;
     this->Dir = dir;
@@ -8,6 +8,7 @@ Light::Light(vec3 pos, vec3 dir, LightType type, vec3 color, float angle, bool a
     this->Type = type;
     this->Active = active;
     this->Angle = angle;
+    this->Attenuation = attenuation;
 
     this->changed = true;
 }

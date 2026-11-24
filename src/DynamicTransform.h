@@ -1,10 +1,14 @@
 #pragma once
 #include "Transform.h"
+#include "Move.h"
 #include "Log.h"
+
+class Move;
 
 enum DynTransformType
 {
     DT_LINEAR_ROTATE,
+    DT_LINEAR_WANDER,
 };
 
 class DynamicTransform :public Transform
@@ -15,10 +19,14 @@ private:
 public:
     DynTransformType trType;
     Transform *trStart;
-    vec3 trIncrement;
-    int trCountToLoop;
+    vec3 trParams;
+    float trCountToLoop;
 
-    DynamicTransform(DynTransformType DT_TYPE, Transform trStart, vec3 trIncrement, int trCountToLoop);
+    /*
+    L_ROTATE - increment
+    L_WANDER - ranges (counttoloop does nothing)
+    */
+    DynamicTransform(DynTransformType DT_TYPE, Transform trStart, vec3 params, float trCountToLoop);
     void PostCopyInit(); //copy constructor doesn't work for my use case
     ~DynamicTransform();
     static void UpdateDynamicTransforms(float deltaTime);

@@ -32,7 +32,7 @@ public:
     //void lambda [](Transform *trn)->void
     Event<Transform*> onChange;
 
-    const vec3 GetPos(){ return mat*glm::vec4(vec3(0),1); } //so smart, instant ego boost
+    const vec3 GetPos(){ return resultMat*glm::vec4(vec3(0),1); } //so smart, instant ego boost
     const vec3 GetDir() {return vec3(resultMat[2][0],resultMat[2][1], resultMat[2][2]); }
     
     const vec3 GetRot(){ return rot; }
@@ -46,7 +46,7 @@ public:
     Transform& Scale(vec3 s);
     Transform& Translate(vec3 t);
 
-
+    int GetMoveCount() { return activeMoves.size(); }
     void AddMove(Move* mv);
     void ApplyMove(Move* mv);
     Transform GetMoveDestination();

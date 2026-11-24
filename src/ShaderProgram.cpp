@@ -143,8 +143,10 @@ ShaderProgram::ShaderProgram(Camera *cam, int shaderCount, ...)
         lightLocs[i].AngleLoc = GetVarLocation(queryString);
         sprintf(queryString, "lights[%d].Active", i);
         lightLocs[i].ActiveLoc = GetVarLocation(queryString);
+        sprintf(queryString, "lights[%d].Attenuation", i);
+        lightLocs[i].AttenuationLoc = GetVarLocation(queryString);
 
-        Light l(vec3(0),vec3(0),LIGHT_POINT,vec3(1),0,false);
+        Light l = Light::EmptyLight();
         if(HasLights(i))
             SetLight(&l, i);
     }
@@ -331,6 +333,7 @@ void ShaderProgram::SetLight(Light *ld, int index)
         SetVec3(lightLocs[index].DirLoc, ld->Dir);
         SetFloat(lightLocs[index].AngleLoc, ld->Angle);
         SetVec3(lightLocs[index].ColorLoc, ld->Color);
+        SetVec3(lightLocs[index].AttenuationLoc, ld->Attenuation);
         SetBool(lightLocs[index].ActiveLoc, ld->Active);
         //logger.Info("found");
     }

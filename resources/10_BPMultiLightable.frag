@@ -2,17 +2,18 @@
 
 #define DEG2RADIAN 0.0174533f
 
-uniform float ambientStrength = 0.2f;
+uniform float ambientStrength = 0.1f;
 uniform float specularStrength = 0.5f;
 uniform int specularPower = 32;
 uniform vec3 objectColor = vec3(-1);
-uniform vec3 attenuationFactors = vec3(1.0, 0.09, 0.032);
+//uniform vec3 attenuationFactors = vec3(1.0, 0.09, 0.032);
 
 struct Light
 {
     vec3 Pos;
     vec3 Dir;
     vec3 Color;
+    vec3 Attenuation;
     float Angle;
     int Type; // POINT, DIR, SPOT
     bool Active;
@@ -55,6 +56,8 @@ void main()
     vec3 diffuse = vec3(0.0001);// diffTotal * vec3(1, 1, 1)*0.6; //diffuse light color
     vec3 specular = vec3(0.0001);// specularStrength *specTotal * vec3(1,1,1); //specular light color                
 
+    float edgeIntensityMult = 1;
+
     for(int i=0; i<MAX_LIGHTS; i++)
     {
         if(lights[i].Active)
@@ -62,7 +65,7 @@ void main()
         {
             case 0: // POINT
             {
-                float att = attenuation(distance(lights[i].Pos,fragPos), attenuationFactors.x, attenuationFactors.y, attenuationFactors.z);
+                float att = attenuation(distance(lights[i].Pos,fragPos), lights[i].Attenuation.x, lights[i].Attenuation.y, lights[i].Attenuation.z);
                 maxAttenuation = max(att, maxAttenuation);
 
 
@@ -98,9 +101,8 @@ void main()
             }
             case 2: // SPOT
             {
-                float att = attenuation(distance(lights[i].Pos,fragPos), attenuationFactors.x, attenuationFactors.y, attenuationFactors.z);
+                float att = attenuation(distance(lights[i].Pos,fragPos), lights[i].Attenuation.x, lights[i].Attenuation.y, lights[i].Attenuation.z);
                 maxAttenuation += max(att, maxAttenuation);
-
 
                 vec3 lightDir = normalize(lights[i].Dir);
                 float diff = max(dot(norm, lightDir), 0);
@@ -111,14 +113,22 @@ void main()
 
                 float spec = pow(max(dot(norm, halfwayDir), 0.0), specularPower);
                 
-                if(dot( lightDir, normalize(lights[i].Pos-fragPos)) > cos(DEG2RADIAN*lights[i].Angle))
+                float spotDot = dot( lightDir, normalize(lights[i].Pos-fragPos)); 
+                if(spotDot > cos(DEG2RADIAN*lights[i].Angle))
                 {
+                    edgeIntensityMult = (spotDot - cos(lights[i].Angle*DEG2RADIAN)) / (1.0 - cos(lights[i].Angle*DEG2RADIAN));
+                    edgeIntensityMult = clamp ( edgeIntensityMult , 0.0 , 1.0);
+                
+                
                     maxAttenuation = max(att, maxAttenuation);
 
                     //diffTotal += diff*att;
                     //specTotal += spec*att;
-                    diffuse += diff*lights[i].Color*att;
-                    specular += spec*lights[i].Color*att;
+                    diffuse += diff*lights[i].Color*att * edgeIntensityMult;
+                    specular += spec*lights[i].Color*att * edgeIntensityMult;
+
+                    //diffuse *= edgeIntensityMult;
+                    //specular *= edgeIntensityMult;
 
                     //diffuse = mix(diffuse, diff*lights[i].Color, 1/(i+1));
                     //specular = mix(specular, spec*lights[i].Color, 1/(i+1));

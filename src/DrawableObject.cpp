@@ -6,9 +6,9 @@ DrawableObject::DrawableObject(Model *m, DynamicTransform t, std::vector<Drawabl
 
     objectID = -1;
 
-    //t.RecalculateMatrix();
-    transform = new DynamicTransform(t);
-    ((DynamicTransform*)transform)->PostCopyInit();
+    t.RecalculateMatrix();
+    transform = new DynamicTransform(t.trType, Transform(*t.trStart), t.trParams, t.trCountToLoop);
+    //((DynamicTransform*)transform)->PostCopyInit();
 
     children = std::vector<DrawableObject*>();
     for(DrawableObject *child :childrenVec)
@@ -140,7 +140,6 @@ void DrawableObject::Draw() //first draw parent, then children. I guess openGL h
 
     if(model)
     {
-
         if(activeShaderProgram != model->shaderProgram)
         {
             activeShaderProgram = model->shaderProgram;
@@ -150,10 +149,11 @@ void DrawableObject::Draw() //first draw parent, then children. I guess openGL h
         size_t t = time(NULL);
         activeShaderProgram->SetUnixTime(t);
         activeShaderProgram->SetTransform(transform);
-        
-        if(this->model->material != nullptr)
+
+        if(!activeModel || activeModel->material != model->material)
         {
-            activeShaderProgram->ApplyMaterial(this->model->material);
+                if(model->material)
+                    activeShaderProgram->ApplyMaterial(this->model->material);
         }
 
         if(activeModel != model)
@@ -162,7 +162,6 @@ void DrawableObject::Draw() //first draw parent, then children. I guess openGL h
             activeModel->bindVAO();
             logger.countVAOBinds++;
         }
-
 
         for(int i=0; i<model->textures.size(); i++)
         {

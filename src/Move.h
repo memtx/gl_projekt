@@ -22,8 +22,8 @@ public:
     float progress;
     float step;
 
-    Move(Transform *t, Transform start, Transform end, float moveSize);  
-    void Step();
+    Move(Transform *t, Transform start, Transform end, float stepSize);  
+    bool Step(); //return true on final loop (after remove)
     static void StepAll();
     Transform GetCurrent(float progress = -1.0);
 
