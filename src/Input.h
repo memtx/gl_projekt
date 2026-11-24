@@ -2,7 +2,7 @@
 
 #include "Application.h"
 #include "CircularBuffer.h"
-#include "Move.h"
+#include "LineMove.h"
 #include "Light.h"
 
 class Application;

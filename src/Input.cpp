@@ -231,7 +231,7 @@ void Input::button_callback(GLFWwindow *window, int button, int action, int mode
 				case InterractionMode::IM_SELECTED_MOVE:
 				{
 					DrawableObject* obj = app.GetObjectExternally(selectedObjId);
-					obj->transform->AddMove(new Move(obj->transform, obj->transform->GetMoveDestination(), Transform(coords), 0.001f));
+					obj->transform->AddMove(new LineMove(obj->transform, obj->transform->GetMoveDestination(), Transform(coords), 0.001f));
 				}
 						
 			}

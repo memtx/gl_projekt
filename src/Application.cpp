@@ -482,7 +482,7 @@ void Application::RunLoop()
 		lastFrame = currentFrame;  
 
 		DynamicTransform::UpdateDynamicTransforms(deltaTime);
-		Move::StepAll();
+		AbstractMove::StepAll();
 
 		input.processKeyInputs();
 

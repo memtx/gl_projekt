@@ -114,10 +114,12 @@ add_executable(zpgproj
     src/Texture.cpp
     src/CubeMap.cpp
     src/AbstractTexture.h
+    src/AbstractMove.h
     src/Light.h
-    src/Move.cpp
+    src/LineMove.cpp
     src/Light.cpp
     src/BezierMove.cpp
+    src/AbstractMove.cpp
 
 )
 

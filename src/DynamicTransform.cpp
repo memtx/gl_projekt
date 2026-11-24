@@ -28,7 +28,7 @@ void DynamicTransform::UpdateDynamicTransforms(float deltaTime)
 
                     tr->trStart->Translate(vec3(0));
                     Transform nextPos = Transform(vec3(tr->trStart->GetPos()+vec3(rand()%(2*x)-x, rand()%(2*y)-y, rand()%(2*z)-z)));
-                    tr->AddMove(new Move(tr,tr->GetPos(), nextPos, tr->trCountToLoop));
+                    tr->AddMove(new LineMove(tr,tr->GetPos(), nextPos, tr->trCountToLoop));
                 }
                 
             }

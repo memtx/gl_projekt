@@ -1,6 +1,6 @@
 #include "Transform.h"
 #include "ShaderProgram.h"
-#include "Move.h"
+#include "AbstractMove.h"
 
 #define DEG2RADIAN 0.0174533f
 
@@ -26,7 +26,7 @@ Transform::Transform(vec3 t, vec3 r, vec3 s, mat4 m)
     if(m != mat4(1))
         mat = m;
 
-    activeMoves = std::vector<Move*>();
+    activeMoves = std::vector<AbstractMove*>();
     children = std::vector<Transform*>();
 }
 
@@ -89,12 +89,12 @@ Transform Transform::GetMoveDestination()
     return t;
 }
 
-void Transform::AddMove(Move * mv)
+void Transform::AddMove(AbstractMove * mv)
 {
     this->activeMoves.push_back(mv);
 }
 
-void Transform::ApplyMove(Move *mv)
+void Transform::ApplyMove(AbstractMove *mv)
 {
     this->Translate(mv->GetCurrent().GetPos());
     activeMoves.erase(std::remove(activeMoves.begin(), activeMoves.end(), mv), activeMoves.end());   

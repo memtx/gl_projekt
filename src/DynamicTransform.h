@@ -1,9 +1,9 @@
 #pragma once
 #include "Transform.h"
-#include "Move.h"
+#include "LineMove.h"
 #include "Log.h"
 
-class Move;
+class LineMove;
 
 enum DynTransformType
 {
