@@ -2,7 +2,6 @@
 #include "ShaderProgram.h"
 #include "AbstractMove.h"
 
-#define DEG2RADIAN 0.0174533f
 
 Transform::Transform(vec3 t, vec3 r, vec3 s, mat4 m)
 {
@@ -67,8 +66,9 @@ void Transform::RecalculateMatrix(Transform *t)
         {
 
             Transform c = activeMoves[i]->GetCurrent();
-
+            
             resultMat = resultMat * c.mat;
+            
             this->rot += c.rot;
             this->pos += c.pos;
             this->scale *= c.scale;
@@ -96,7 +96,13 @@ void Transform::AddMove(AbstractMove * mv)
 
 void Transform::ApplyMove(AbstractMove *mv)
 {
-    this->Translate(mv->GetCurrent().GetPos());
+    Transform current = mv->GetCurrent();
+    
+    this->Translate(current.GetPos())
+    //.RotateWithDir(current.GetDir()).Scale(current.GetScale());
+    //this->RotateWithDir(current.GetDir());
+    .Rotate(current.GetRot());
+
     activeMoves.erase(std::remove(activeMoves.begin(), activeMoves.end(), mv), activeMoves.end());   
 }
 
@@ -168,5 +174,27 @@ Transform& Transform::Translate(vec3 t)
 
     onChange.Call(this);
 
+    return *this;
+}
+
+Transform& Transform::RotateWithDir( vec3 dir)
+{
+    /*
+    vec2 dx = glm::normalize(vec2(dir.y, dir.z));
+    vec2 dy = glm::normalize(vec2(dir.x, dir.z));
+
+    vec2 px = glm::normalize(vec2(0, 1));
+    vec2 py = glm::normalize(vec2(0, 1));
+
+    float rx = acos(glm::dot(dx, px));
+    float ry = acos(glm::dot(dy, py));
+
+    this->Rotate(vec3(rx*180, ry*180, 0));
+    */
+    dir = glm::normalize(vec3(dir.x, 0, dir.z));
+
+    mat *= glm::inverse(glm::lookAt(vec3(0), dir*vec3(1,1,1), vec3(0,1,0)));
+    
+    onChange.Call(this);
     return *this;
 }

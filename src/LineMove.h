@@ -8,7 +8,6 @@ class Transform;
 class LineMove : public AbstractMove
 {
 private:
-    Transform startPos;
     Transform endPos;
     Transform move;
 

@@ -7,6 +7,8 @@
 
 #include "Event.h"
 
+#define DEG2RADIAN 0.0174533f
+
 typedef glm::vec3 vec3;
 typedef glm::mat4 mat4;
 
@@ -34,8 +36,36 @@ public:
 
     const vec3 GetPos(){ return resultMat*glm::vec4(vec3(0),1); } //so smart, instant ego boost
     const vec3 GetDir() {return vec3(resultMat[2][0],resultMat[2][1], resultMat[2][2]); }
+    const vec3 GetRot()
+    { 
+        //return rot; 
     
-    const vec3 GetRot(){ return rot; }
+        //mat = glm::transpose(mat);
+
+        float yaw, pitch, roll;
+        if (mat[0][0] == 1.0f)
+        {
+            yaw = atan2f(mat[2][0], mat[3][2]);
+            pitch = 0;
+            roll = 0;
+
+        }else if (mat[0][0] == -1.0f)
+        {
+            yaw = atan2f(mat[2][0], mat[3][2]);
+            pitch = 0;
+            roll = 0;
+        }else 
+        {
+            yaw = atan2(-mat[0][2],mat[0][0]);
+            pitch = asin(mat[0][1]);
+            roll = atan2(-mat[2][1],mat[1][1]);
+        }
+
+        //mat = glm::transpose(mat);
+        vec3 result = vec3( pitch*1/DEG2RADIAN,yaw*1/DEG2RADIAN, roll*1/DEG2RADIAN);
+        return result;
+    }
+    
     const vec3 GetScale(){ return scale; }
     //void SetPos(vec3 p) { pos=p; }; //currently don't know how, and don't have enough time to dilly-dally with QOL features
     //void SetRot(vec3 r) { rot=r; };
@@ -45,6 +75,7 @@ public:
     Transform& Rotate(vec3 r);
     Transform& Scale(vec3 s);
     Transform& Translate(vec3 t);
+    Transform& RotateWithDir(vec3 pos);
 
     int GetMoveCount() { return activeMoves.size(); }
     void AddMove(AbstractMove* mv);

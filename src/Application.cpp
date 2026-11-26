@@ -400,7 +400,7 @@ void Application::LoadObjects()
 	//scenes[2]->AddObject(new DrawableObject(models[MDL_TOILET], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,3)), materials[MAT_BPTEXTURED] ));
 	
 	scenes[3]->AddObject(new DrawableObject(models[MDL_SHREK], Transform(vec3(-1,0,1)) ));
-	scenes[3]->AddObject(new DrawableObject(models[MDL_FIONA], Transform(vec3(0,0,2)) ));
+	scenes[3]->AddObject(new DrawableObject(models[MDL_FIONA], Transform(vec3(4,0,2)) ));
 	scenes[3]->AddObject(new DrawableObject(models[MDL_TERRAIN], Transform(vec3(0,0,0)) ));
 	scenes[3]->AddObject(new DrawableObject(models[MDL_CLASSROOM], Transform(vec3(0,0,0)) ));
 	scenes[3]->AddObject(new DrawableObject(models[MDL_DOOR], Transform(vec3(-2.5,0,7.5))  ));

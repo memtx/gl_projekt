@@ -178,6 +178,12 @@ void Input::keypress_callback(GLFWwindow *window, int key, int scancode, int act
 		logger.Info("Mode: MOVE");
 	}
 
+	if(IsKeyPressed(GLFW_KEY_KP_4))
+	{
+		Input::interractionMode = IM_CUBIC_BEZIER;
+		logger.Info("Mode: PRE-SELECTED BEZIER");
+	}
+
 }
 
 void Input::button_callback(GLFWwindow *window, int button, int action, int mode){
@@ -231,8 +237,45 @@ void Input::button_callback(GLFWwindow *window, int button, int action, int mode
 				case InterractionMode::IM_SELECTED_MOVE:
 				{
 					DrawableObject* obj = app.GetObjectExternally(selectedObjId);
-					obj->transform->AddMove(new LineMove(obj->transform, obj->transform->GetMoveDestination(), Transform(coords), 0.001f));
+					obj->transform->AddMove(new LineMove(obj->transform, obj->transform->GetMoveDestination(), Transform(coords), 0.01f));
+					break;
 				}
+				case InterractionMode::IM_CUBIC_BEZIER:
+				{
+					static std::vector<vec3> bezierPts = std::vector<vec3>();
+					static DrawableObject *bezierObj = nullptr;
+
+					switch(bezierPts.size())
+					{
+						case 0:
+							bezierObj = app.GetObjectExternally(objectID);
+							bezierPts.push_back(bezierObj->transform->GetMoveDestination().GetPos());
+							break;
+						default:
+							bezierPts.push_back(coords);
+							break;
+						case 3:
+							bezierPts.push_back(coords);
+						 	bezierObj->transform->AddMove(new BezierMove(bezierObj->transform, bezierPts, 0.01));
+							bezierPts.clear();
+							break;
+
+					}
+					/*
+					selectedObjId = objectID;
+					//clickedPoints.Add(coords);
+
+					
+					std::vector<vec3> bezierPts = std::vector<vec3>();
+					std::vector<vec3> clicked(clickedPoints.GetLatest(3));
+					
+					bezierPts.push_back(obj->transform->GetMoveDestination().GetPos());
+					clicked
+						bezierPts.push_back(clicked[i]);
+						*/
+
+					break;
+				}	
 						
 			}
 		}

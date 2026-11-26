@@ -3,6 +3,7 @@
 #include "Application.h"
 #include "CircularBuffer.h"
 #include "LineMove.h"
+#include "BezierMove.h"
 #include "Light.h"
 
 class Application;
@@ -22,6 +23,7 @@ enum InterractionMode
 	IM_OBJECT_DELETE,
 	IM_OBJECT_ADD,
     IM_SELECTED_MOVE,
+    IM_CUBIC_BEZIER,
 };
 
 typedef glm::vec2 vec2;
