@@ -536,10 +536,11 @@ vec3 Application::Unproject(vec3 pos)
 	return glm::unProject(pos, cam->getView(), cam->getProjection(), glm::vec4(0,0,aspRat.x, aspRat.y));
 }
 
-void Application::AddObjectExternally(int modelIdx, Transform t )
+int Application::AddObjectExternally(int modelIdx, Transform t )
 {
 	int id = this->rootScene->GetNextAvailableId();
 	this->rootScene->AddObject(new DrawableObject(models[modelIdx], t), id);
+	return id;
 }
 
 void Application::RemoveObjectExternally(int objectId)

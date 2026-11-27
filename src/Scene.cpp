@@ -73,6 +73,7 @@ void Scene::DeleteObject(int id)
             obj = objects[i-1];
             break;
         }
+    auto test = objects.back();
     if(objects.back()->GetID() == id)
         obj = objects.back();
 
@@ -164,9 +165,13 @@ int Scene::GetNextAvailableId()
 {
     if(availableObjectIds.size() > 0)
     {
-        int id = availableObjectIds.back();
-        availableObjectIds.pop_back();
-        return id;
+        std::vector<int>::iterator smallest = availableObjectIds.begin();
+        for(std::vector<int>::iterator id = availableObjectIds.begin(); id != availableObjectIds.end(); id++)
+            smallest = (*id) < (*smallest) ? id : smallest;
+
+        int result = (*smallest);
+        availableObjectIds.erase(smallest);
+        return result;
     }
     else
     {

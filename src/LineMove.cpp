@@ -10,7 +10,7 @@ LineMove::LineMove(Transform *tr, Transform start, Transform end, float moveSize
     start.RecalculateMatrix();
     end.RecalculateMatrix();
 
-    endPos = Transform(vec3(0), vec3(0), vec3(1,1,-1)).Translate(end.GetPos()-start.GetPos()).Rotate(vec3(0)).Scale(vec3(1,1,-1) );
+    endPos = Transform(vec3(0), vec3(0), vec3(1,1,-1)).Translate(end.GetPos()-start.GetPos()).Scale(vec3(1,1,-1) );
     endPos.RecalculateMatrix();
 
 

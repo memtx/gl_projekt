@@ -180,8 +180,14 @@ void Input::keypress_callback(GLFWwindow *window, int key, int scancode, int act
 
 	if(IsKeyPressed(GLFW_KEY_KP_4))
 	{
-		Input::interractionMode = IM_CUBIC_BEZIER;
-		logger.Info("Mode: PRE-SELECTED BEZIER");
+		Input::interractionMode = IM_CONSTRUCT_BEZIER;
+		logger.Info("Mode: CONSTRUCT BEZIER");
+	}
+
+	if(IsKeyPressed(GLFW_KEY_KP_1))
+	{
+		Input::interractionMode = IM_CONSTRUCT_SPLINE;
+		logger.Info("Mode: CONSTRUCT SPLINE");
 	}
 
 }
@@ -203,7 +209,11 @@ void Input::button_callback(GLFWwindow *window, int button, int action, int mode
 		
 		printf("button_callback [%d,%d,%d]\n", button, action, mode);
 		
-		if(button == GLFW_MOUSE_BUTTON_1)
+		static std::vector<vec3> splinePts = std::vector<vec3>();
+		static DrawableObject *splineObj = nullptr;
+		static std::vector<int> splineIndicatorIds = std::vector<int>();
+
+		if(button == GLFW_MOUSE_BUTTON_LEFT)
 		{
 
 			vec3 coords = app.Unproject(vec3(x,reversedY,depth));	
@@ -240,46 +250,93 @@ void Input::button_callback(GLFWwindow *window, int button, int action, int mode
 					obj->transform->AddMove(new LineMove(obj->transform, obj->transform->GetMoveDestination(), Transform(coords), 0.01f));
 					break;
 				}
-				case InterractionMode::IM_CUBIC_BEZIER:
+				case InterractionMode::IM_CONSTRUCT_BEZIER:
 				{
 					static std::vector<vec3> bezierPts = std::vector<vec3>();
 					static DrawableObject *bezierObj = nullptr;
+					static std::vector<int> bezierIndicatorIds = std::vector<int>();
 
 					switch(bezierPts.size())
 					{
 						case 0:
+							bezierIndicatorIds.push_back(app.AddObjectExternally(AppModels::MDL_SPHERE, Transform(coords, vec3(0), vec3(0.1))));
 							bezierObj = app.GetObjectExternally(objectID);
 							bezierPts.push_back(bezierObj->transform->GetMoveDestination().GetPos());
 							break;
 						default:
+							bezierIndicatorIds.push_back(app.AddObjectExternally(AppModels::MDL_SPHERE, Transform(coords, vec3(0), vec3(0.1))));
 							bezierPts.push_back(coords);
 							break;
 						case 3:
+							for(auto id : bezierIndicatorIds)
+							{
+								app.RemoveObjectExternally(id);
+							}
+							bezierIndicatorIds.clear();
+
 							bezierPts.push_back(coords);
 						 	bezierObj->transform->AddMove(new BezierMove(bezierObj->transform, bezierPts, 0.01));
 							bezierPts.clear();
 							break;
 
 					}
-					/*
-					selectedObjId = objectID;
-					//clickedPoints.Add(coords);
-
-					
-					std::vector<vec3> bezierPts = std::vector<vec3>();
-					std::vector<vec3> clicked(clickedPoints.GetLatest(3));
-					
-					bezierPts.push_back(obj->transform->GetMoveDestination().GetPos());
-					clicked
-						bezierPts.push_back(clicked[i]);
-						*/
-
 					break;
 				}	
+				case InterractionMode::IM_CONSTRUCT_SPLINE:
+				{
+
+					int processedSize = splinePts.size() == 0 ? -1 : (splinePts.size() % 3);
+					if(splinePts.size() > 3)
+						processedSize = (splinePts.size()-3) % 3;
+
+					switch(processedSize)
+					{
+						case -1: //first point
+							splineIndicatorIds.push_back(app.AddObjectExternally(AppModels::MDL_SUN, Transform(coords, vec3(0), vec3(0.1))));
+							splineObj = app.GetObjectExternally(objectID);
+							splinePts.push_back(splineObj->transform->GetMoveDestination().GetPos());
+							break;
+						default:
+							splineIndicatorIds.push_back(app.AddObjectExternally(AppModels::MDL_SPHERE, Transform(coords, vec3(0), vec3(0.1))));
+							splinePts.push_back(coords);
+							break;
+						case 0: //each bezier end
+							splineIndicatorIds.push_back(app.AddObjectExternally(AppModels::MDL_SUN, Transform(coords, vec3(0), vec3(0.1))));
+							splinePts.push_back(coords);
+							
+							//mirror previous point so the line is continuous
+							vec3 prevPnt = splinePts[splinePts.size()-2];
+							vec3 nextPnt = coords + (coords - prevPnt);
+							splineIndicatorIds.push_back(app.AddObjectExternally(AppModels::MDL_SPHERE, Transform(nextPnt, vec3(0), vec3(0.1))));
+							splinePts.push_back(nextPnt);
+							break;
+					}
+					break;
+				}
 						
 			}
 		}
+		if(button == GLFW_MOUSE_BUTTON_MIDDLE)
+		{
+			switch(Input::interractionMode)
+			{
+				case InterractionMode::IM_CONSTRUCT_SPLINE:
+				{
+					for(auto id : splineIndicatorIds)
+					{
+						app.RemoveObjectExternally(id);
+					}
+					splineIndicatorIds.clear();
 
+					while((splinePts.size()-4) % 3 > 0)
+						splinePts.pop_back(); //the reflected spline continuations are added automatically, this clears them, along with any unfinished curves
+					
+					splineObj->transform->AddMove(new SplineMove(splineObj->transform, splinePts, 0.01f));
+
+					break;
+				}
+			}
+		}
 	}
 	else
 	{

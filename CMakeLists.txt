@@ -120,6 +120,7 @@ add_executable(zpgproj
     src/Light.cpp
     src/BezierMove.cpp
     src/AbstractMove.cpp
+    src/SplineMove.cpp
 
 )
 

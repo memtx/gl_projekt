@@ -202,7 +202,7 @@ public:
 
     vec3 Unproject(vec3 pos);
 
-    void AddObjectExternally(int modelIdx, Transform t );
+    int AddObjectExternally(int modelIdx, Transform t );
     void RemoveObjectExternally(int id);
     DrawableObject* GetObjectExternally(int id);
 
