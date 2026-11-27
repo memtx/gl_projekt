@@ -159,6 +159,8 @@ void Scene::DrawObjects()
 {   
     for(DrawableObject *obj: objects)
     { obj->Draw(); }
+
+    DrawableObject::DrawAllSceneInstances(this);
 } 
 
 int Scene::GetNextAvailableId()

@@ -326,13 +326,21 @@ void Input::button_callback(GLFWwindow *window, int button, int action, int mode
 					{
 						app.RemoveObjectExternally(id);
 					}
-					splineIndicatorIds.clear();
+					
+					if(splinePts.size() < 4)
+					{
+						logger.Warn("not enough points for spline, clearing instead");
+						splinePts.clear();
+						splineIndicatorIds.clear();	
+						return;
+					}
 
 					while((splinePts.size()-4) % 3 > 0)
 						splinePts.pop_back(); //the reflected spline continuations are added automatically, this clears them, along with any unfinished curves
 					
 					splineObj->transform->AddMove(new SplineMove(splineObj->transform, splinePts, 0.01f));
-
+					splinePts.clear();
+					splineIndicatorIds.clear();
 					break;
 				}
 			}

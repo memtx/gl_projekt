@@ -481,6 +481,8 @@ void Application::RunLoop()
 		deltaTime = currentFrame - lastFrame;
 		lastFrame = currentFrame;  
 
+		DrawableObject::ClearInstanceTracker();
+
 		DynamicTransform::UpdateDynamicTransforms(deltaTime);
 		AbstractMove::StepAll();
 

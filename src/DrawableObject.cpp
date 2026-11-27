@@ -1,7 +1,8 @@
 #include "DrawableObject.h"
 
-DrawableObject::DrawableObject(Model *m, DynamicTransform t, std::vector<DrawableObject*> childrenVec)
+DrawableObject::DrawableObject(Model *m, DynamicTransform t, std::vector<DrawableObject*> childrenVec, Scene* instScene)
 {
+    instanceScene = instScene;
     model = m;
 
     objectID = -1;
@@ -17,8 +18,9 @@ DrawableObject::DrawableObject(Model *m, DynamicTransform t, std::vector<Drawabl
     nonHeapTransformShouldDelete = true;
 }
 
-DrawableObject::DrawableObject(Model *m, DynamicTransform* t, std::vector<DrawableObject*> childrenVec)
+DrawableObject::DrawableObject(Model *m, DynamicTransform* t, std::vector<DrawableObject*> childrenVec, Scene* instScene)
 {
+    instanceScene = instScene;
     model = m;
     transform = t;
 
@@ -30,8 +32,9 @@ DrawableObject::DrawableObject(Model *m, DynamicTransform* t, std::vector<Drawab
 }
 
 //not using pointers is fine, the transform gets deleted by the destructor (scene must be non-ptr though)
-DrawableObject::DrawableObject(Model *m, Transform t, std::vector<DrawableObject*> childrenVec)
+DrawableObject::DrawableObject(Model *m, Transform t, std::vector<DrawableObject*> childrenVec, Scene* instScene)
 {
+    instanceScene = instScene;
     model = m;
     
     objectID = -1;
@@ -46,8 +49,9 @@ DrawableObject::DrawableObject(Model *m, Transform t, std::vector<DrawableObject
     nonHeapTransformShouldDelete = true;
 }
 
-DrawableObject::DrawableObject(Model *m, Transform* t, std::vector<DrawableObject*> childrenVec)
+DrawableObject::DrawableObject(Model *m, Transform* t, std::vector<DrawableObject*> childrenVec, Scene* instScene)
 {
+    instanceScene = instScene;
     model = m;
     transform = t;
 
@@ -138,6 +142,15 @@ void DrawableObject::Draw() //first draw parent, then children. I guess openGL h
     if(transform->GetParent() == nullptr)
         transform->RecalculateMatrix();
 
+    if(instanceScene != nullptr) //instances need to be drawn in a different draw call, this will just prepare them for it
+    {   
+        if(!instanceTracker.contains({instanceScene, model}))
+            instanceTracker.insert( {{instanceScene, model},std::vector<Transform>()});
+
+        instanceTracker[{instanceScene, model}].push_back(Transform(*transform));
+        return;
+    }
+
     if(model)
     {
         if(activeShaderProgram != model->shaderProgram)
@@ -180,10 +193,11 @@ void DrawableObject::Draw() //first draw parent, then children. I guess openGL h
 
 }
 
-void DrawableObject::ClearActiveShader()
+void DrawableObject::DrawAllSceneInstances(Scene* scene)
 {
-    activeShaderProgram = nullptr;
+
 }
  
+std::map<std::pair<Scene*,Model*>, std::vector<Transform>> DrawableObject::instanceTracker = std::map<std::pair<Scene*,Model*>, std::vector<Transform>>();
 ShaderProgram* DrawableObject::activeShaderProgram = nullptr;
 Model* DrawableObject::activeModel = nullptr; 

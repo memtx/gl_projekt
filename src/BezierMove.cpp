@@ -56,22 +56,9 @@ long BezierMove::Fact(int n)
 
 float BezierMove::Bernstein(int n, int i, float t)
 {
-    //return (i%n == 0 ? 1 : n) * pow(t, i) * pow(1-t, n-i); 
+    //return (i%n == 0 ? 1 : n) * pow(t, i) * pow(1-t, n-i); //possible simplification for cubics
 
     return (Fact(n) / (Fact(i)*Fact(n-i))) * pow(t, i) * pow(1-t, n-i);
-    
-    /*if(n == 3)
-    {
-        switch(i)
-        {
-            case 0:
-                return pow(1-t, 3);
-            case 1:
-                return 3*t
-        }
-    }
-    else
-    logger.FatalError("bad n");*/
 }
 
 vec3 BezierMove::Bezier(float t)

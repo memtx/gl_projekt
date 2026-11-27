@@ -5,12 +5,14 @@
 #include "ShaderProgram.h"
 #include "Material.h"
 #include "AbstractTexture.h"
+#include "Scene.h"
 
 class AbstractTexture;
 class ShaderProgram;
 class Model;
 class Transform;
 class Material;
+class Scene;
 
 class DrawableObject
 {
@@ -22,22 +24,24 @@ private:
 
     std::vector<DrawableObject*> children;
 
-    
+    static std::map<std::pair<Scene*,Model*>, std::vector<Transform>> instanceTracker;
 public:
     Model *model;
     Transform *transform;
+    Scene* instanceScene;
 
-    DrawableObject(Model *model, DynamicTransform dynTransform,  std::vector<DrawableObject*> children = std::vector<DrawableObject*>());
-    DrawableObject(Model *model, DynamicTransform* dynTransform, std::vector<DrawableObject*> children = std::vector<DrawableObject*>());
-    DrawableObject(Model *model, Transform *transform = nullptr, std::vector<DrawableObject*> children = std::vector<DrawableObject*>());
-    DrawableObject(Model *model, Transform transform = Transform(), std::vector<DrawableObject*> children = std::vector<DrawableObject*>());
+    DrawableObject(Model *model, DynamicTransform dynTransform,  std::vector<DrawableObject*> children = std::vector<DrawableObject*>(), Scene* instanceScene = nullptr);
+    DrawableObject(Model *model, DynamicTransform* dynTransform, std::vector<DrawableObject*> children = std::vector<DrawableObject*>(), Scene* instanceScene = nullptr);
+    DrawableObject(Model *model, Transform *transform = nullptr, std::vector<DrawableObject*> children = std::vector<DrawableObject*>(), Scene* instanceScene = nullptr);
+    DrawableObject(Model *model, Transform transform = Transform(), std::vector<DrawableObject*> children = std::vector<DrawableObject*>(), Scene* instanceScene = nullptr);
 
     void AddChild(DrawableObject *child);
     void RemoveChild(DrawableObject *child);
     DrawableObject* GetChild(int id);
     int GetChildrenCount() { return children.size(); };
     int GetID() {return objectID; }
-    static void ClearActiveShader();
+    static void ClearActiveShader() { activeShaderProgram = nullptr; }
+    static void ClearInstanceTracker() { instanceTracker.clear(); }
 
     std::vector<int> WholeHierarchyIds();
     void SetIdAndIncrement(int *id);
@@ -45,4 +49,5 @@ public:
 
     ~DrawableObject();
     void Draw();
+    static void DrawAllSceneInstances(Scene* scene);
 };
