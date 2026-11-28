@@ -195,8 +195,39 @@ void DrawableObject::Draw() //first draw parent, then children. I guess openGL h
 
 void DrawableObject::DrawAllSceneInstances(Scene* scene)
 {
+    for(auto in : instanceTracker)
+    {
+        Model* m = in.first.second;
+        if(in.first.first == scene)
+        if(m != nullptr)
+        {
+            activeShaderProgram = m->shaderProgram;
+            activeShaderProgram->Use();
 
+            activeModel = m;
+            activeModel->bindVAO();
+
+            activeShaderProgram->SetInstanceTransforms(in.second, m);
+
+            size_t t = time(NULL);
+            activeShaderProgram->SetUnixTime(t);
+            activeShaderProgram->ApplyMaterial(m->material);
+
+            logger.countVAOBinds++;
+
+            for(int i=0; i<m->textures.size(); i++)
+            {
+                m->textures[i]->bindToTextureIndex(i);
+            }
+        }
+
+        glDrawArraysInstanced(m->gl_drawType, 0, m->dataSize, in.second.size());
+        logger.countDraws++;
+    }
 }
+
+
+
  
 std::map<std::pair<Scene*,Model*>, std::vector<Transform>> DrawableObject::instanceTracker = std::map<std::pair<Scene*,Model*>, std::vector<Transform>>();
 ShaderProgram* DrawableObject::activeShaderProgram = nullptr;

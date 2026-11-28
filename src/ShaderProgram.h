@@ -11,6 +11,7 @@
 #include "Event.h"
 #include "Material.h"
 #include "MaterialProperty.h"
+#include "Model.h"
 
 class Shader;
 class Transform;
@@ -22,6 +23,7 @@ class Material;
 struct MaterialProperty;
 enum MatDatTypes : unsigned int;
 class Light;
+class Model;
 
 struct LightLoc
 {
@@ -67,6 +69,9 @@ private:
     static ShaderProgram *lastUsedShaderProgram;
     Material *lastUsedMaterial;
 
+    std::vector<Light> lightCache;
+    
+
     GLuint id;
 
 public:
@@ -75,15 +80,17 @@ public:
     static void Disuse();
     void AddShader();
     void RemoveShader();
-    bool HasTransform();
+    bool HasTransform() { return this->modelMatLoc != -1; }
     void SetTransform(Transform *t);
+    void SetInstanceTransforms(std::vector<Transform> trs, Model *m);
     void SetUnixTime(int time);
     MaterialProperty GetMaterialProperty(std::string name, MatDatTypes matType);
     void ApplyMaterial(Material *material);
 
     void SetAmbientStrength(float normalizedStrength);
     void SetLight(Light *ld, int index);
-    bool HasLights(int index = 0);
+    bool HasLights(int index = 0) { return this->lightLocs[index].TypeLoc != -1; }
+
 
     void UseCamera(Camera *c);
 

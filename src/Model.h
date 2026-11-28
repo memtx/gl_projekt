@@ -25,6 +25,7 @@ private:
 
      GLuint VBO; //vertex buffer object, vpodstatě pointer/index na paměť ke které nemáme přístup
      GLuint VAO; //vertex array object, na parsování dat v bufferu
+    GLuint InstVBO;
 public:
     const GLenum gl_drawType;
     const ModelDataLayout modelLayout;
@@ -35,6 +36,8 @@ public:
     Material *material;
 
     Model(const float *data, int sizeOfData, ModelDataLayout modelDataLayout = ModelDataLayout::L_3COORD3NORMAL, std::vector<AbstractTexture*> textures = std::vector<AbstractTexture*>(), ShaderProgram *sp = nullptr, Material *mat = nullptr, GLenum gl_drawType = GL_TRIANGLES);
-    void bindVAO();
-    static void unbindVAO();
+    void bindVAO() { glBindVertexArray(VAO); }
+    void bindInstVBO() {glBindBuffer(GL_ARRAY_BUFFER, InstVBO);}
+    static void unbindVAO(){ glBindVertexArray(0); }
+    static void unbindVBO(){glBindBuffer(GL_ARRAY_BUFFER, 0);}
 };
