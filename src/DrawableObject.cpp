@@ -176,10 +176,10 @@ void DrawableObject::Draw() //first draw parent, then children. I guess openGL h
             activeModel = model;
             activeModel->bindVAO();
             logger.countVAOBinds++;
-        }
 
-        if(model->material)
-            activeShaderProgram->ApplyMaterial(this->model->material);
+            if(model->material)
+                activeShaderProgram->ApplyMaterial(this->model->material);
+        }
 
         for(int i=0; i<model->textures.size(); i++)
         {

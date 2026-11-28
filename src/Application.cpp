@@ -404,24 +404,26 @@ void Application::LoadObjects()
 	scenes[1]->AddObject(new DrawableObject(models[MDL_SPHERE_PH], Transform(vec3(-2,0,0), vec3(0,180,0)))); //left
 	scenes[1]->AddObject(new DrawableObject(models[MDL_SPHERE_LAM], Transform(vec3(0,2,0), vec3(0,90,0)))); //up
 	scenes[1]->AddObject(new DrawableObject(models[MDL_SPHERE_AMB], Transform(vec3(0,-2,0), vec3(0,180,0)))); //down
-
-	/*
-	DrawableObject *planets = new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], DynamicTransform(DT_LINEAR_ROTATE,Transform(vec3(0,0,0), vec3(-45,0,0), vec3(0.5)), vec3(0,0.1,0), 3600), materials[MAT_FULLBRIGHT_TEXTURED], std::vector<DrawableObject*> 
+//=================================
+	
+	DrawableObject *planets = new DrawableObject(models[MDL_SUN], DynamicTransform(DT_LINEAR_ROTATE,Transform(vec3(0,0,0), vec3(-45,0,0), vec3(0.5)), vec3(0,0.1,0), 3600), 
 	{ 
-		new DrawableObject(models[MDL_EARTH], shaderPrograms[SP_BLINNPHONG], DynamicTransform(DT_LINEAR_ROTATE,Transform(vec3(7,0,0), vec3(0), vec3(0.3)), vec3(0,0.2,0), 3600/2), materials[MAT_BLINNPHONG], std::vector<DrawableObject*> 
+		new DrawableObject(models[MDL_EARTH], DynamicTransform(DT_LINEAR_ROTATE,Transform(vec3(7,0,0), vec3(0), vec3(0.3)), vec3(0,0.2,0), 3600/2),  
 		{
-			new DrawableObject(models[MDL_MOON], shaderPrograms[SP_BLINNPHONG], DynamicTransform(DT_LINEAR_ROTATE,Transform(vec3(7,0,0), vec3(0), vec3(0.3)), vec3(0,0.1,0), 3600),  materials[MAT_BLINNPHONG])
+			new DrawableObject(models[MDL_MOON], DynamicTransform(DT_LINEAR_ROTATE,Transform(vec3(7,0,0), vec3(0), vec3(0.3)), vec3(0,0.1,0), 3600))
 		}),
-		new DrawableObject(nullptr, shaderPrograms[SP_BLINNPHONG], DynamicTransform(DT_LINEAR_ROTATE, Transform(vec3(3,0,0)),vec3(0.1,0,0),3600), materials[MAT_BLINNPHONG],
+		new DrawableObject(nullptr, DynamicTransform(DT_LINEAR_ROTATE, Transform(vec3(3,0,0)),vec3(0.1,0,0),3600),
 		{
-			new DrawableObject(models[MDL_DINO], shaderPrograms[SP_BLINNPHONG], DynamicTransform(DT_LINEAR_ROTATE,Transform(), vec3(0,1,0), 360), materials[MAT_BPATTENUATION])
+			new DrawableObject(models[MDL_DINO_TEX], DynamicTransform(DT_LINEAR_ROTATE,Transform(), vec3(0,1,0), 360))
 		})
 	});
+
+	scenes[2]->AddObject(planets);
+	/*
+	scenes[2]->AddObject(new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], controlledTransform, materials[MAT_FULLBRIGHT_VERTCOLORED]));
+	scenes[2]->AddObject(new DrawableObject(models[MDL_PLAIN_TEX], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,-1,0)),  materials[MAT_BPTEXTURED], std::vector<AbstractTexture*>{textures[TEX_TEST]} ));
+	scenes[2]->AddObject(new DrawableObject(models[MDL_TOILET], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,3)), materials[MAT_BPTEXTURED] ));
 	*/
-	//scenes[2]->AddObject(new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], controlledTransform, materials[MAT_FULLBRIGHT_VERTCOLORED]));
-	//scenes[2]->AddObject(new DrawableObject(models[MDL_PLAIN_TEX], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,-1,0)),  materials[MAT_BPTEXTURED], std::vector<AbstractTexture*>{textures[TEX_TEST]} ));
-	//scenes[2]->AddObject(new DrawableObject(models[MDL_TOILET], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,3)), materials[MAT_BPTEXTURED] ));
-	
 	//===============================
 
 	scenes[3]->AddObject(new DrawableObject(models[MDL_SHREK], Transform(vec3(-1,0,1)) ));
