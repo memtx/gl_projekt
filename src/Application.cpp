@@ -26,7 +26,7 @@
 #include "models/whiteboard.h"
 #include "models/classroom.h"
 #include "models/terrain.h"
-
+#include "models/car.h"
 
 Application::~Application() 
 {
@@ -140,6 +140,10 @@ void Application::LoadShaders()
 	shaders[S_BPINST_TREE_VERTEX] = new Shader(GL_VERTEX_SHADER, "resources/11_BPInstancableTree.vert");
 	shaders[S_BPINST_VERTEX] = 		new Shader(GL_VERTEX_SHADER, "resources/11_BPInstancable.vert");
 	shaders[S_BPINST_VCOL_VERTEX] = new Shader(GL_VERTEX_SHADER, "resources/11_BPInstancableVertCol.vert");
+	shaders[S_PHMULTILIGHTABLE_FRAG]=new Shader(GL_FRAGMENT_SHADER, "resources/11_PhongMultiLightable.frag");
+	shaders[S_LAMMULTILIGHTABLE_FRAG]=new Shader(GL_FRAGMENT_SHADER, "resources/11_LamMultiLightable.frag");
+	shaders[S_AMBMULTILIGHTABLE_FRAG]=new Shader(GL_FRAGMENT_SHADER, "resources/11_AmbMultiLightable.frag");
+
 	
 	shaderPrograms[SP_FULLMATS] = 		new ShaderProgram(cam, 2, shaders[S_BASE_FRAG], shaders[S_MATS_VERTEX]);
 	shaderPrograms[SP_FULLMATSNORMAL] = new ShaderProgram(cam, 2, shaders[S_BASE_FRAG], shaders[S_MATSNORMAL_VERTEX]);
@@ -158,6 +162,10 @@ void Application::LoadShaders()
 	shaderPrograms[SP_BPINSTANCED] = 	new ShaderProgram(cam, 2, shaders[S_BPMULTILIGHTABLE_FRAG], shaders[S_BPINST_VERTEX]);
 	shaderPrograms[SP_BPTREEINSTANCED] =new ShaderProgram(cam, 2, shaders[S_BPMULTILIGHTABLE_FRAG], shaders[S_BPINST_TREE_VERTEX]);
 	shaderPrograms[SP_SKYBOX] = 		new ShaderProgram(cam, 2, shaders[S_SKYBOX_FRAG], shaders[S_SKYBOX_VERTEX]);
+	shaderPrograms[SP_PHINSTANCED] = 	new ShaderProgram(cam, 2, shaders[S_PHMULTILIGHTABLE_FRAG], shaders[S_BPINST_VERTEX]);
+	shaderPrograms[SP_LAMINSTANCED] = 	new ShaderProgram(cam, 2, shaders[S_LAMMULTILIGHTABLE_FRAG], shaders[S_BPINST_VERTEX]);
+	shaderPrograms[SP_AMBINSTANCED] = 	new ShaderProgram(cam, 2, shaders[S_AMBMULTILIGHTABLE_FRAG], shaders[S_BPINST_VERTEX]);
+	
 } 
 
 
@@ -166,7 +174,6 @@ void Application::LoadTextures()
 	//skybox potřebuje nepřevrácené textury
 	textures[TEX_SKYBOX] = new CubeMap("resources/skybox/posx.jpg","resources/skybox/negx.jpg", "resources/skybox/posy.jpg", "resources/skybox/negy.jpg", "resources/skybox/posz.jpg","resources/skybox/negz.jpg");
 	textures[TEX_SKYBOX_NIGHT] = new CubeMap("resources/skybox/night_posx.png","resources/skybox/night_negx.png", "resources/skybox/night_posy.png", "resources/skybox/night_negy.png", "resources/skybox/night_posz.png","resources/skybox/night_negz.png");
-	
 
 	stbi_set_flip_vertically_on_load(true);
 	textures[TEX_TEST] = new Texture(std::string("resources/textures/cattransmission.jpeg"));
@@ -179,6 +186,8 @@ void Application::LoadTextures()
 	textures[TEX_DOOR_ALBEDO] = new Texture(std::string("resources/textures/SM_door_albedo.png"));
 	textures[TEX_WHITEBOARD_ALBEDO] = new Texture(std::string("resources/textures/whiteboard_text.png"));
 	textures[TEX_GRASS_ALBEDO] = new Texture(std::string("resources/textures/grass.png"));
+	textures[TEX_TRACK_ALBEDO] = new Texture(std::string("resources/textures/track.png"));
+	textures[TEX_CAR_ALBEDO] = new Texture(std::string("resources/textures/car_albedo.png"));
 }
 
 void Application::LoadMaterials()
@@ -286,14 +295,17 @@ void Application::LoadModels()
 	models[MDL_BUSHES] = 	new Model(bushes, 	sizeof(bushes),   	L_3COORD3NORMAL, 	{}, 					shaderPrograms[SP_BPINSTANCED], materials[MAT_OBJCOLOR_GREEN]);
 	models[MDL_PLAIN] = 	new Model(plain, 	sizeof(plain),    	L_3COORD3NORMAL, 	{}, 					shaderPrograms[SP_BPINSTANCED], materials[MAT_OBJCOLOR_GREEN]);
 	models[MDL_PLAIN_TEX] = new Model(plainTex, sizeof(plainTex), 	L_3COORD3NORMAL2UV, {textures[TEX_TEST]},	shaderPrograms[SP_BPTEXTURED], materials[MAT_BPTEXTURED]);
-	models[MDL_SPHERE] = 	new Model(sphere, sizeof(sphere),  		L_3COORD3NORMAL, 	{}, 					shaderPrograms[SP_FULLMATS]);
+	models[MDL_SPHERE_AMB] =new Model(sphere, sizeof(sphere),  		L_3COORD3NORMAL, 	{}, 					shaderPrograms[SP_AMBINSTANCED], materials[MAT_DIFFUSE]);
+	models[MDL_SPHERE_LAM]=	new Model(sphere, sizeof(sphere), 		L_3COORD3NORMAL, 	{}, 					shaderPrograms[SP_LAMINSTANCED],materials[MAT_DIFFUSE]); 
+	models[MDL_SPHERE_PH]=	new Model(sphere, sizeof(sphere), 		L_3COORD3NORMAL, 	{}, 					shaderPrograms[SP_PHINSTANCED], materials[MAT_PHONG]); 
+	models[MDL_SPHERE] = 	new Model(sphere, sizeof(sphere),  		L_3COORD3NORMAL, 	{}, 					shaderPrograms[SP_BPINSTANCED], materials[MAT_BLINNPHONG]);
 	models[MDL_EARTH] = 	new Model(earth, sizeof(earth), 		L_3COORD3NORMAL3VERTCOLOR,{}, 				shaderPrograms[SP_BLINNPHONG]); 
 	models[MDL_SUN] = 		new Model(sun, sizeof(sun), 			L_3COORD3NORMAL3VERTCOLOR,{}, 				shaderPrograms[SP_AMBIENT], materials[MAT_FULLBRIGHT_VERTCOLORED]);
 	models[MDL_MOON] = 		new Model(moon, sizeof(moon), 			L_3COORD3NORMAL3VERTCOLOR,{}, 				shaderPrograms[SP_BLINNPHONG], materials[MAT_FULLBRIGHT_VERTCOLORED]);
 	models[MDL_CLOCK] = 	new Model(clockModel,sizeof(clockModel),L_3COORD3NORMAL3VERTCOLOR,{}, 				shaderPrograms[SP_CLOCK]);
 	models[MDL_DINO] = 		new Model(dino, sizeof(dino), 			L_3COORD3NORMAL3VERTCOLOR, {}, 				shaderPrograms[SP_BLINNPHONG]);
 	models[MDL_DINO_TEX] = 	new Model(dinoTex, sizeof(dinoTex), 	L_3COORD3NORMAL2UV, {textures[TEX_DINO_ALBEDO]},		shaderPrograms[SP_BPINSTANCED], materials[MAT_BPTEXTURED]);
-	models[MDL_SUZY_FLAT] = new Model(suziFlat, sizeof(suziFlat), 	L_3COORD3NORMAL, 	{}, 								shaderPrograms[SP_BPINSTANCED]); 
+	models[MDL_SUZY_FLAT] = new Model(suziFlat, sizeof(suziFlat), 	L_3COORD3NORMAL, 	{}, 								shaderPrograms[SP_BPINSTANCED], materials[MAT_BPTEXTURED]); 
 	models[MDL_SUZY_SMOOTH]=new Model(suziSmooth,sizeof(suziSmooth),L_3COORD3NORMAL, 	{}, 								shaderPrograms[SP_BPINSTANCED]);
 	models[MDL_SHREK] = 	new Model(shrek, sizeof(shrek), 		L_3COORD3NORMAL2UV, {textures[TEX_SHREK_ALBEDO]}, 		shaderPrograms[SP_BPINSTANCED], materials[MAT_BPTEXTURED]);
 	models[MDL_FIONA] = 	new Model(fiona, sizeof(fiona), 		L_3COORD3NORMAL2UV, {textures[TEX_FIONA_ALBEDO]}, 		shaderPrograms[SP_BPINSTANCED], materials[MAT_BPTEXTURED]);
@@ -306,6 +318,8 @@ void Application::LoadModels()
 	models[MDL_DOOR] = 		new Model(SM_Door, sizeof(SM_Door), 	L_3COORD3NORMAL2UV, {textures[TEX_DOOR_ALBEDO]}, 		shaderPrograms[SP_BPINSTANCED], materials[MAT_BPTEXTURED]);
 	models[MDL_DOORFRAME] = new Model(SM_DoorFrame,sizeof(SM_DoorFrame),L_3COORD3NORMAL2UV, {textures[TEX_DOOR_ALBEDO]}, 	shaderPrograms[SP_BPINSTANCED], materials[MAT_BPTEXTURED]);
 	models[MDL_TERRAIN] = 	new Model(terrain, sizeof(terrain), 	L_3COORD3NORMAL2UV, {textures[TEX_GRASS_ALBEDO]}, 		shaderPrograms[SP_BPINSTANCED], materials[MAT_BPTEXTURED]);	
+	models[MDL_TRACK] = 	new Model(plainTex, sizeof(plainTex), 	L_3COORD3NORMAL2UV, {textures[TEX_TRACK_ALBEDO]}, 		shaderPrograms[SP_BPINSTANCED], materials[MAT_BPTEXTURED]);	
+	models[MDL_CAR] = 		new Model(car, sizeof(car), 			L_3COORD3NORMAL2UV, {textures[TEX_CAR_ALBEDO]}, 		shaderPrograms[SP_BPINSTANCED], materials[MAT_BPTEXTURED]);
 }
 
 const char* Application::modelNames[] =
@@ -316,7 +330,10 @@ const char* Application::modelNames[] =
 	"MDL_BUSHES",
 	"MDL_PLAIN",
     "MDL_PLAIN_TEX",
-	"MDL_SPHERE",
+	"MDL_SPHERE_AMB",
+	"MDL_SPHERE_LAM",
+	"MDL_SPHERE_PH",
+	"MDL_SPHERE (BP)",
     "MDL_EARTH",
     "MDL_SUN",
     "MDL_MOON",
@@ -335,13 +352,15 @@ const char* Application::modelNames[] =
     "MDL_DOOR",
     "MDL_DOORFRAME",
     "MDL_JOOMBA",
+	"MDL_CAR",
     "MDL_TERRAIN",
+	"MDL_TRACK",
 };
 
 void Application::LoadObjects()  
 {
 	//======== special transforms ===========
-	controlledTransform = new Transform(vec3(0,1,0), vec3(10,0,0), vec3(1));
+	controlledTransform = new Transform(vec3(0,0,0), vec3(0,0,0), vec3(1));
 	//controlledTransform->Scale(vec3(0.1));
 	//.Rotate(vec3(-45,0,0));   
 	/*
@@ -354,35 +373,37 @@ void Application::LoadObjects()
 	*/
 	//========== objects =============
 
-	for(int i=0; i<4; i++) 
+	for(int i=0; i<5; i++) 
 		scenes.push_back(new Scene());
 	this->rootScene = scenes[3];
-
-	/*
-	scenes[0]->AddObject(new DrawableObject(models[MDL_LOGIN], shaderPrograms[SP_BPDISTANCE], DynamicTransform(DT_LINEAR_ROTATE, Transform(vec3(4,1,0)),vec3(0,0,0),72), materials[MAT_BPATTENUATION_GREEN]));
+	
+	scenes[0]->AddObject(new DrawableObject(models[MDL_LOGIN], DynamicTransform(DT_LINEAR_ROTATE, Transform(vec3(4,1,0)),vec3(0,0,0),72)));
 
 	for(float i=0; i<30; i++) 
-		scenes[0]->AddObject(new DrawableObject(models[MDL_TREE], shaderPrograms[SP_BPTREE], Transform(vec3(rand()%200/10.0f-10, 0 ,rand()%200/10.0f-10), vec3(0,rand()%360,0), vec3(2)), materials[MAT_BPATTENUATION]));
+		scenes[0]->AddObject(new DrawableObject(models[MDL_TREE], Transform(vec3(rand()%200/10.0f-10, 0 ,rand()%200/10.0f-10), vec3(0,rand()%360,0), vec3(2))));
 	for(float i=0; i<70; i++)
-		scenes[0]->AddObject(new DrawableObject(models[MDL_BUSHES], shaderPrograms[SP_BPDISTANCE], Transform(vec3(rand()%200/10.0f-10, 0  ,rand()%200/10.0f-10), vec3(0,rand()%360, 0), vec3(3)), materials[MAT_BPATTENUATION_GREEN]));
+		scenes[0]->AddObject(new DrawableObject(models[MDL_BUSHES], Transform(vec3(rand()%200/10.0f-10, 0  ,rand()%200/10.0f-10), vec3(0,rand()%360, 0), vec3(3))));
 
-	scenes[0]->AddObject(new DrawableObject(models[MDL_PLAIN], shaderPrograms[SP_BPDISTANCE], Transform(vec3(0), vec3(0), vec3(100,1,100)), materials[MAT_BPATTENUATION_GREEN]));
+	scenes[0]->AddObject(new DrawableObject(models[MDL_PLAIN], Transform(vec3(0), vec3(0), vec3(100,1,100))));
 
-	scenes[0]->AddObject(new DrawableObject(models[MDL_CLOCK], shaderPrograms[SP_CLOCK], Transform(vec3(1,1,1), vec3(45,45,45), vec3(0.5)), materials[MAT_BPATTENUATION]));
-	scenes[0]->AddObject(new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], controlledTransform, materials[MAT_FULLBRIGHT_VERTCOLORED]));
+	scenes[0]->AddObject(new DrawableObject(models[MDL_CLOCK], Transform(vec3(1,1,1), vec3(45,45,45), vec3(0.5))));
+	scenes[0]->AddObject(new DrawableObject(models[MDL_SUN], controlledTransform));
 	//scenes[0]->AddObject(new DrawableObject(models[MDL_SPHERE], shaderPrograms[SP_FULLMATSNORMAL], Transform(vec3(10,0,0))));
 	//scenes[0]->AddObject(new DrawableObject(models[MDL_SPHERE], shaderPrograms[SP_FULLMATSNORMAL], Transform(vec3(0,10,0))));
 	//scenes[0]->AddObject(new DrawableObject(models[MDL_SPHERE], shaderPrograms[SP_FULLMATSNORMAL], Transform(vec3(0,0,10))));
-	scenes[0]->AddObject(new DrawableObject(models[MDL_DINO], shaderPrograms[SP_BPDISTANCE], Transform(vec3(6,-3,5),vec3(0,80,0), vec3(8)),materials[MAT_BPATTENUATION] ));
+	scenes[0]->AddObject(new DrawableObject(models[MDL_DINO], Transform(vec3(6,-3,5),vec3(0,80,0), vec3(8)) ));
+//===============================
+	auto sc1Sun = new DrawableObject(models[MDL_SUN], controlledTransform);
+	scenes[1]->AddObject(sc1Sun);
 
-	scenes[1]->AddObject(new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], controlledTransform, materials[MAT_FULLBRIGHT_VERTCOLORED]));
-	scenes[1]->AddObject(new DrawableObject(models[MDL_SUZY_FLAT], shaderPrograms[SP_PHONG], Transform(vec3(2,0,0), vec3(0,180,0)), materials[MAT_PHONG])); //right
-	scenes[1]->AddObject(new DrawableObject(models[MDL_SUZY_FLAT], shaderPrograms[SP_BPDISTANCE], Transform(vec3(-2,0,0), vec3(0,180,0)), materials[MAT_BLINNPHONG])); //left
-	scenes[1]->AddObject(new DrawableObject(models[MDL_SUZY_FLAT], shaderPrograms[SP_BLINNPHONG], Transform(vec3(0,2,0), vec3(0,90,0)), materials[MAT_BLINNPHONG])); //up
-	scenes[1]->AddObject(new DrawableObject(models[MDL_SUZY_FLAT], shaderPrograms[SP_DIFFUSE], Transform(vec3(0,-2,0), vec3(0,180,0)), materials[MAT_DIFFUSE])); //down
+	auto sunLight = new Light(vec3(0),vec3(0), LIGHT_POINT, vec3(0.5,0.5, 0.0001));
+	sunLight->BindToTransformable(sc1Sun->transform);
+	scenes[1]->AddLight(sunLight);
 
-	scenes[1]->AddObject(new DrawableObject(models[MDL_SPHERE], shaderPrograms[SP_PHONG], Transform(vec3(0,0,2), vec3(0,180,0)), materials[SP_PHONG]));
-	*/
+	scenes[1]->AddObject(new DrawableObject(models[MDL_SPHERE], Transform(vec3(2,0,0), vec3(0,180,0)))); //right
+	scenes[1]->AddObject(new DrawableObject(models[MDL_SPHERE_PH], Transform(vec3(-2,0,0), vec3(0,180,0)))); //left
+	scenes[1]->AddObject(new DrawableObject(models[MDL_SPHERE_LAM], Transform(vec3(0,2,0), vec3(0,90,0)))); //up
+	scenes[1]->AddObject(new DrawableObject(models[MDL_SPHERE_AMB], Transform(vec3(0,-2,0), vec3(0,180,0)))); //down
 
 	/*
 	DrawableObject *planets = new DrawableObject(models[MDL_SUN], shaderPrograms[SP_AMBIENT], DynamicTransform(DT_LINEAR_ROTATE,Transform(vec3(0,0,0), vec3(-45,0,0), vec3(0.5)), vec3(0,0.1,0), 3600), materials[MAT_FULLBRIGHT_TEXTURED], std::vector<DrawableObject*> 
@@ -401,6 +422,7 @@ void Application::LoadObjects()
 	//scenes[2]->AddObject(new DrawableObject(models[MDL_PLAIN_TEX], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,-1,0)),  materials[MAT_BPTEXTURED], std::vector<AbstractTexture*>{textures[TEX_TEST]} ));
 	//scenes[2]->AddObject(new DrawableObject(models[MDL_TOILET], shaderPrograms[SP_BPTEXTURED], Transform(vec3(0,0,3)), materials[MAT_BPTEXTURED] ));
 	
+	//===============================
 
 	scenes[3]->AddObject(new DrawableObject(models[MDL_SHREK], Transform(vec3(-1,0,1)) ));
 	scenes[3]->AddObject(new DrawableObject(models[MDL_FIONA], Transform(vec3(4,0,2)) ));
@@ -419,18 +441,19 @@ void Application::LoadObjects()
 	Input::flashlight = new Light(vec3(1,0.6,0.1), vec3(0), LIGHT_SPOT, vec3(1,1,1), Light::DefaultAttenuation()*0.2f, 30.0f, false);
 	Input::flashlight->BindToTransformable(cam);
 	scenes[3]->AddLight(Input::flashlight);
-	
-	//0 = 11, 12, 12, 8, 4
-	//1 = 12, 12, 13, 38, 9 //0x5555581f5530 | 0x5555581f5770
+
 	for(int i=0; i<10; i++)
 	{
-		DrawableObject *firefly = new DrawableObject(models[MDL_SUN], DynamicTransform(DT_LINEAR_WANDER, Transform(vec3((rand()%400)/10.0f-20, 4 ,(rand()%400)/10.0f-20), vec3(0), vec3(0.1)),vec3(10,5,10), 0.05), {}, scenes[3]);
+		DrawableObject *firefly = new DrawableObject(models[MDL_SUN], DynamicTransform(DT_LINEAR_WANDER, Transform(vec3((rand()%400)/10.0f-20, 4 ,(rand()%400)/10.0f-20), vec3(0), vec3(0.1)),vec3(10,5,10), 0.05)
+		, {});
+		firefly->transform->onChange.Subscribe([](Transform* t)
+		{
+			auto p = t->GetPos();
+			if(glm::length(p) > 100.0f)
+				t->SetPos(vec3(0,0,0));
+		});
 
 		scenes[3]->AddObject(firefly);
-		//auto firefly = new DrawableObject(models[MDL_SUN], Transform(vec3(0,2,4), vec3(0), vec3(0.1) ));
-		//scenes[3]->AddObject(new DrawableObject(nullptr, DynamicTransform(DT_LINEAR_ROTATE, Transform(vec3(rand()%400/10.0f-20, 4 ,rand()%400/10.0f-20), vec3(0,rand()%360,0)), vec3(0,1,0), 360),{
-		//	firefly
-		//}));
 
 		auto fireflight = new Light(vec3(0),vec3(0), LIGHT_POINT, vec3(0.5,0.5, 0.0001));
 		fireflight->BindToTransformable(firefly->transform);
@@ -438,7 +461,7 @@ void Application::LoadObjects()
 	}
 	
 	for(float i=0; i<30; i++) 
-		scenes[3]->AddObject(new DrawableObject(models[MDL_TREE], Transform(vec3(rand()%200/10.0f-10, 0 ,rand()%200/10.0f-10), vec3(0,rand()%360,0), vec3(2)), {}, scenes[3]));
+		scenes[3]->AddObject(new DrawableObject(models[MDL_TREE], Transform(vec3(rand()%400/10.0f-20, 0 ,rand()%400/10.0f-20), vec3(0,rand()%360,0), vec3(2)), {}, scenes[3]));
 
 	/*
 	DrawableObject *DirLightObj = new DrawableObject(models[MDL_MOON], Transform(vec3(0, 200, -200), vec3(45,0,0),vec3(10)) );
@@ -457,12 +480,30 @@ void Application::LoadObjects()
 	Light *spotLight = new Light(vec3(10,1,0), vec3(0), LIGHT_SPOT, vec3(1,1,1), Light::DefaultAttenuation()*0.2f);
 	spotLight->BindToTransformable(controlledTransform);
 	scenes[3]->AddLight(spotLight);
-	scenes[3]->AddObject(new DrawableObject(models[MDL_JOOMBA], Transform(spotLight->Pos)));
+	//scenes[3]->AddObject(new DrawableObject(models[MDL_JOOMBA], Transform(spotLight->Pos)));
 	controlledTransform->onChange.Call(controlledTransform);
+
+	//=====================
+	scenes[4]->AddObject(new DrawableObject(models[MDL_CAR], controlledTransform ));
+	scenes[4]->AddObject(new DrawableObject(models[MDL_TERRAIN], Transform(vec3(0,-0.5,0)) ));
+	scenes[4]->AddObject(new DrawableObject(models[MDL_TRACK], Transform(vec3(-10,0,0), vec3(0), vec3(40)) ));
+	scenes[4]->AddLight(new Light(vec3(0), vec3(1,1,0), LIGHT_DIRECTIONAL, vec3(1,1,1)));
+	
+	scenes[4]->SetSkybox(new DrawableObject(models[MDL_SKYBOX], Transform() ));
+
+	for(float i=0; i<20; i++)  
+		scenes[4]->AddObject(new DrawableObject(models[MDL_TREE], Transform(vec3((rand()%400/10.0f-20), 0 ,(rand()%400/10.0f-20)), vec3(0,rand()%360,0), vec3(2)), {}, scenes[4]));
+}	
+
+void Application::LoadInstancesOfScene(Scene* scene)
+{
+	for(auto i : scene->instances)
+	{
+		i.first->shaderProgram->SetInstanceTransforms(i.second, i.first);
+	}
 }
 
-
-void Application::CurrentSceneLightCheck()
+void Application::CurrentSceneCheck()
 {
 	if(lastScene != rootScene)
 	{
@@ -472,6 +513,8 @@ void Application::CurrentSceneLightCheck()
 		lastScene = rootScene;
 
 		rootScene->LoadLights(shaderPrograms);
+	
+		LoadInstancesOfScene(rootScene);
 	}
 }
 
@@ -489,14 +532,12 @@ void Application::RunLoop()
 		deltaTime = currentFrame - lastFrame;
 		lastFrame = currentFrame;  
 
-		DrawableObject::ClearInstanceTracker();
-
 		DynamicTransform::UpdateDynamicTransforms(deltaTime);
 		AbstractMove::StepAll();
 
 		input.processKeyInputs();
 
-		CurrentSceneLightCheck();
+		CurrentSceneCheck();
 		
 		rootScene->UpdateLights(shaderPrograms);
 

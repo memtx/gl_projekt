@@ -21,13 +21,10 @@ Model::Model(const float *data, int sizeOfData, ModelDataLayout modelDataLayout,
     //bufer for instance model matrices
     glGenBuffers(1, &InstVBO);
     //glBindBuffer(GL_ARRAY_BUFFER, InstVBO);
-    
-    //glm::mat4 arrTest[MAX_INSTANCES] = {mat4(1), mat4(1)};
-    
     //glBufferData(GL_ARRAY_BUFFER, sizeof(glm::mat4)*MAX_INSTANCES, &arrTest[0], GL_STATIC_DRAW); //probably don't need when we aren't actually passing in anything yet
-    //glm::vec4 arrTest[4] = {glm::vec4(1,0,0,0), glm::vec4(0,1,0,0), glm::vec4(0,0,1,0), glm::vec4(0,0,0,1)};
+    //std::vector<mat4> arrTest(MAX_INSTANCES, mat4(1));
     //float arrTest[16] = {1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1};//{1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-    //glBufferData(GL_ARRAY_BUFFER, sizeof(glm::vec4), &arrTest, GL_STATIC_DRAW);
+    //glBufferData(GL_ARRAY_BUFFER, sizeof(mat4)*MAX_INSTANCES, &arrTest[0], GL_STATIC_DRAW);
     //glBindBuffer(GL_ARRAY_BUFFER, 0);
 
     

@@ -6,10 +6,14 @@ DrawableObject::DrawableObject(Model *m, DynamicTransform t, std::vector<Drawabl
     model = m;
 
     objectID = -1;
+    t.RecalculateMatrix(t.GetParent());
 
-    t.RecalculateMatrix();
     transform = new DynamicTransform(t.trType, Transform(*t.trStart), t.trParams, t.trCountToLoop);
     //((DynamicTransform*)transform)->PostCopyInit();
+
+
+    if(instanceScene != nullptr)
+        instanceScene->instances[m].push_back(this->transform);
 
     children = std::vector<DrawableObject*>();
     for(DrawableObject *child :childrenVec)
@@ -22,9 +26,13 @@ DrawableObject::DrawableObject(Model *m, DynamicTransform* t, std::vector<Drawab
 {
     instanceScene = instScene;
     model = m;
+    t->RecalculateMatrix(t->GetParent());
     transform = t;
 
     objectID = -1;
+
+    if(instanceScene != nullptr)
+        instanceScene->instances[m].push_back(this->transform);
 
     children = std::vector<DrawableObject*>();
     for(DrawableObject *child :childrenVec)
@@ -36,11 +44,13 @@ DrawableObject::DrawableObject(Model *m, Transform t, std::vector<DrawableObject
 {
     instanceScene = instScene;
     model = m;
+    t.RecalculateMatrix(t.GetParent());
+    transform = new Transform(t);
     
     objectID = -1;
 
-    t.RecalculateMatrix();
-    transform = new Transform(t);
+    if(instanceScene != nullptr)
+        instanceScene->instances[m].push_back(this->transform);
 
     children = std::vector<DrawableObject*>();
     for(DrawableObject *child :childrenVec)
@@ -53,9 +63,13 @@ DrawableObject::DrawableObject(Model *m, Transform* t, std::vector<DrawableObjec
 {
     instanceScene = instScene;
     model = m;
+    t->RecalculateMatrix(t->GetParent());
     transform = t;
 
     objectID = -1;
+
+    if(instanceScene != nullptr)
+        instanceScene->instances[m].push_back(this->transform);
 
     children = std::vector<DrawableObject*>();
     for(DrawableObject *child :childrenVec)
@@ -142,14 +156,8 @@ void DrawableObject::Draw() //first draw parent, then children. I guess openGL h
     if(transform->GetParent() == nullptr)
         transform->RecalculateMatrix();
 
-    if(instanceScene != nullptr) //instances need to be drawn in a different draw call, this will just prepare them for it
-    {   
-        if(!instanceTracker.contains({instanceScene, model}))
-            instanceTracker.insert( {{instanceScene, model},std::vector<Transform>()});
-
-        instanceTracker[{instanceScene, model}].push_back(Transform(*transform));
+    if(instanceScene != nullptr) //instances need to be drawn in a different draw call
         return;
-    }
 
     if(model)
     {
@@ -163,18 +171,15 @@ void DrawableObject::Draw() //first draw parent, then children. I guess openGL h
         activeShaderProgram->SetUnixTime(t);
         activeShaderProgram->SetTransform(transform);
 
-        if(!activeModel || activeModel->material != model->material)
-        {
-                if(model->material)
-                    activeShaderProgram->ApplyMaterial(this->model->material);
-        }
-
         if(activeModel != model)
         {
             activeModel = model;
             activeModel->bindVAO();
             logger.countVAOBinds++;
         }
+
+        if(model->material)
+            activeShaderProgram->ApplyMaterial(this->model->material);
 
         for(int i=0; i<model->textures.size(); i++)
         {
@@ -195,10 +200,10 @@ void DrawableObject::Draw() //first draw parent, then children. I guess openGL h
 
 void DrawableObject::DrawAllSceneInstances(Scene* scene)
 {
-    for(auto in : instanceTracker)
+
+    for(auto in : scene->instances)
     {
-        Model* m = in.first.second;
-        if(in.first.first == scene)
+        Model* m = in.first;
         if(m != nullptr)
         {
             activeShaderProgram = m->shaderProgram;
@@ -206,8 +211,6 @@ void DrawableObject::DrawAllSceneInstances(Scene* scene)
 
             activeModel = m;
             activeModel->bindVAO();
-
-            activeShaderProgram->SetInstanceTransforms(in.second, m);
 
             size_t t = time(NULL);
             activeShaderProgram->SetUnixTime(t);
@@ -219,16 +222,21 @@ void DrawableObject::DrawAllSceneInstances(Scene* scene)
             {
                 m->textures[i]->bindToTextureIndex(i);
             }
-        }
+        
+            if(in.second.size() > 0)
+            {
+                glDrawArraysInstanced(m->gl_drawType, 0, m->dataSize, in.second.size());
+                logger.countDraws++;
+            }
 
-        glDrawArraysInstanced(m->gl_drawType, 0, m->dataSize, in.second.size());
-        logger.countDraws++;
+
+        }
     }
 }
 
 
 
  
-std::map<std::pair<Scene*,Model*>, std::vector<Transform>> DrawableObject::instanceTracker = std::map<std::pair<Scene*,Model*>, std::vector<Transform>>();
+//std::map<std::pair<Scene*,Model*>, std::vector<Transform>> DrawableObject::instanceTracker = std::map<std::pair<Scene*,Model*>, std::vector<Transform>>();
 ShaderProgram* DrawableObject::activeShaderProgram = nullptr;
 Model* DrawableObject::activeModel = nullptr; 

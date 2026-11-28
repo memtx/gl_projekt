@@ -229,7 +229,7 @@ void ShaderProgram::SetTransform(Transform *t)
 
 typedef glm::vec4 vec4;
 
-void ShaderProgram::SetInstanceTransforms(std::vector<Transform> trs, Model *m)
+void ShaderProgram::SetInstanceTransforms(std::vector<Transform*> trs, Model *m)
 {
     //if(instTransformLocs[0] == -1)
     //    logger.FatalError("couldnt find instanceModels!!!");
@@ -237,13 +237,14 @@ void ShaderProgram::SetInstanceTransforms(std::vector<Transform> trs, Model *m)
     std::vector<vec4> mats = std::vector<vec4>();
     for(auto tr : trs)
     {
-        mats.push_back(tr.resultMat[0]);
-        mats.push_back(tr.resultMat[1]);
-        mats.push_back(tr.resultMat[2]);
-        mats.push_back(tr.resultMat[3]);
+        mats.push_back(tr->resultMat[0]);
+        mats.push_back(tr->resultMat[1]);
+        mats.push_back(tr->resultMat[2]);
+        mats.push_back(tr->resultMat[3]);
     }
     //m->bindVAO();
     m->bindInstVBO();
+    //glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(glm::vec4)*mats.size(), &mats[0]);
 
     glBufferData(GL_ARRAY_BUFFER, sizeof(glm::vec4)*mats.size(), &mats[0], GL_STATIC_DRAW);
     m->unbindVBO();
@@ -289,7 +290,7 @@ MaterialProperty ShaderProgram::GetMaterialProperty(std::string name, MatDatType
 
 void ShaderProgram::ApplyMaterial(Material *mat)
 {
-    if(true)
+    //if(true)
     //if(this->lastUsedMaterial != mat && mat != nullptr)
     {
         this->lastUsedMaterial = mat;
@@ -341,8 +342,6 @@ void ShaderProgram::ApplyMaterial(Material *mat)
 
 void ShaderProgram::SetLight(Light *ld, int index)
 {
-    //static std::vector<Light> cache(MAX_LIGHTS, Light(vec3(INT32_MAX), vec3(-1), (LightType)-1, vec3(-1), Light::DefaultAttenuation()*vec3(-1), -1,true));
-    
     if(index >= 64)
         logger.FatalError("light index too high");
         
@@ -362,7 +361,7 @@ void ShaderProgram::SetLight(Light *ld, int index)
             SetVec3(lightLocs[index].ColorLoc, ld->Color);
         if(lightCache[index].Attenuation != ld->Attenuation) 
             SetVec3(lightLocs[index].AttenuationLoc, ld->Attenuation);
-        if(lightCache[index].Active != (int)ld->Active)   
+        if(lightCache[index].Active != (int)ld->Active || ld->changed)   
             SetBool(lightLocs[index].ActiveLoc, ld->Active);
         //logger.Info("found");
 

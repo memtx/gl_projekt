@@ -13,6 +13,8 @@
 #include "MaterialProperty.h"
 #include "Model.h"
 
+#define MAX_INSTANCES 128
+
 class Shader;
 class Transform;
 class Camera;
@@ -82,7 +84,7 @@ public:
     void RemoveShader();
     bool HasTransform() { return this->modelMatLoc != -1; }
     void SetTransform(Transform *t);
-    void SetInstanceTransforms(std::vector<Transform> trs, Model *m);
+    void SetInstanceTransforms(std::vector<Transform*> trs, Model *m);
     void SetUnixTime(int time);
     MaterialProperty GetMaterialProperty(std::string name, MatDatTypes matType);
     void ApplyMaterial(Material *material);

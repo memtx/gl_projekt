@@ -10,5 +10,5 @@ void AbstractMove::StepAll()
     
     for(int i=0; i<movecpy.size(); i++)
         if(movecpy[i]->Step())
-            {} 
+        {} 
 }

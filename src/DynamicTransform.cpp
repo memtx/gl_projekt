@@ -76,6 +76,8 @@ DynamicTransform::~DynamicTransform()
             return;
         }
     }
-    logger.FatalError("Couldn't remove DynamicTransform from list!");
+    //logger.FatalError("Couldn't remove DynamicTransform from list!");
+    logger.Warn("Couldn't remove DynamicTransform from list! (did you accidentally destroy it outside?)");
+
 }
 

@@ -77,6 +77,17 @@ public:
     Transform& Translate(vec3 t);
     Transform& RotateWithDir(vec3 pos);
 
+    Transform& SetPos(vec3 p)
+    {
+        
+        this->mat = mat4(   glm::vec4(mat[0][0], mat[0][1], mat[0][2],mat[0][3]),
+                            glm::vec4(mat[1][0], mat[1][1], mat[1][2],mat[1][3]),
+                            glm::vec4(mat[2][0], mat[2][1], mat[2][2],mat[2][3]),
+                            glm::vec4(p.x, p.y, p.z,mat[3][3]));
+        
+       return *this;
+    }
+
     int GetMoveCount() { return activeMoves.size(); }
     void AddMove(AbstractMove* mv);
     void ApplyMove(AbstractMove* mv);

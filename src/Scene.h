@@ -4,11 +4,13 @@
 #include "DrawableObject.h"
 #include "ShaderProgram.h"
 #include "Light.h"
+#include "Model.h"
 
 class ShaderProgram;
 class DrawableObject;
 class CubeMap;
 class Light;
+class Model;
 
 class Scene
 {
@@ -17,6 +19,7 @@ private:
     std::vector<Light*> lights;
     DrawableObject *skybox;
 
+
     std::vector<int> availableObjectIds;
     int NextAvailableId;
 
@@ -24,6 +27,8 @@ private:
     std::vector<DrawableObject*>::iterator GetIterator(DrawableObject* obj);
     
 public:
+    std::map<Model*, std::vector<Transform*>> instances;
+
     Scene();
     ~Scene();
     void AddObject(DrawableObject *obj, int id = -1);

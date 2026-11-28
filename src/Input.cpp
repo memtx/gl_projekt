@@ -133,6 +133,13 @@ void Input::keypress_callback(GLFWwindow *window, int key, int scancode, int act
 		app.rootScene = app.scenes[3];
 		printf("scene changed to fourth\n");
 	}
+
+	if(IsKeyPressed(GLFW_KEY_5))
+	{
+		app.rootScene = app.scenes[4];
+		printf("scene changed to fifth\n");
+	}
+
 	//========================
 
 	if(IsKeyPressed(GLFW_KEY_KP_7))

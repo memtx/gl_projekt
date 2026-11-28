@@ -23,8 +23,6 @@ private:
     int objectID;
 
     std::vector<DrawableObject*> children;
-
-    static std::map<std::pair<Scene*,Model*>, std::vector<Transform>> instanceTracker;
 public:
     Model *model;
     Transform *transform;
@@ -41,7 +39,6 @@ public:
     int GetChildrenCount() { return children.size(); };
     int GetID() {return objectID; }
     static void ClearActiveShader() { activeShaderProgram = nullptr; }
-    static void ClearInstanceTracker() { instanceTracker.clear(); }
 
     std::vector<int> WholeHierarchyIds();
     void SetIdAndIncrement(int *id);

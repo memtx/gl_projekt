@@ -72,6 +72,9 @@ enum AppModels
     MDL_DINO,
     MDL_DINO_TEX,
     MDL_SUZY_FLAT,
+    MDL_SPHERE_AMB,
+    MDL_SPHERE_PH,
+    MDL_SPHERE_LAM,
     MDL_SUZY_SMOOTH,
     MDL_SHREK,
     MDL_FIONA,
@@ -83,7 +86,9 @@ enum AppModels
     MDL_DOOR,
     MDL_DOORFRAME,
     MDL_JOOMBA,
+    MDL_CAR,
     MDL_TERRAIN,
+    MDL_TRACK,
     MDL_COUNT 
 };
 
@@ -105,6 +110,9 @@ enum AppShaders
     S_BPTEXTURED_FRAG,
     S_TEXTURABLE_VERTEX,
     S_BPMULTILIGHTABLE_FRAG,
+    S_PHMULTILIGHTABLE_FRAG,
+    S_LAMMULTILIGHTABLE_FRAG,
+    S_AMBMULTILIGHTABLE_FRAG,
     S_BPINST_TREE_VERTEX,
     S_BPINST_VERTEX,
     S_BPINST_VCOL_VERTEX,
@@ -132,6 +140,9 @@ enum AppShaderPrograms
     SP_SKYBOX,
     SP_BPINSTANCED,
     SP_BPTREEINSTANCED,
+    SP_PHINSTANCED,
+    SP_LAMINSTANCED,
+    SP_AMBINSTANCED,
     SP_COUNT
 };
 
@@ -166,6 +177,8 @@ enum Textures
     TEX_SKYBOX_NIGHT,
     TEX_JOOMBA_ALBEDO,
     TEX_GRASS_ALBEDO,
+    TEX_CAR_ALBEDO,
+    TEX_TRACK_ALBEDO,
     TEX_COUNT
 };
 
@@ -205,13 +218,15 @@ public:
     void LoadMaterials();
     void LoadTextures();
 
+    void LoadInstancesOfScene(Scene* scene);
+
     vec3 Unproject(vec3 pos);
 
     int AddObjectExternally(int modelIdx, Transform t );
     void RemoveObjectExternally(int id);
     DrawableObject* GetObjectExternally(int id);
 
-    void CurrentSceneLightCheck();
+    void CurrentSceneCheck();
     void SetGlobalLightIntensity(float intensity);
     void SetAttenuationMultiplier(float mult);
 

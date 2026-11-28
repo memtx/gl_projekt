@@ -6,6 +6,7 @@ Scene::Scene()
 {
     objects = std::vector<DrawableObject*>();
     lights = std::vector<Light*>();
+    instances = std::map<Model*, std::vector<Transform*>>();
     skybox = nullptr;
 
     availableObjectIds = std::vector<int>();
@@ -77,7 +78,7 @@ void Scene::DeleteObject(int id)
     if(objects.back()->GetID() == id)
         obj = objects.back();
 
-    if(skybox->GetID() == id)
+    if(skybox != nullptr && skybox->GetID() == id)
     {
         availableObjectIds.push_back(id);
         delete skybox;
