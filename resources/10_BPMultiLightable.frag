@@ -78,6 +78,11 @@ void main()
                 vec3 halfwayDir = normalize(lightDir+viewDir);
 
                 float spec = pow(max(dot(norm, halfwayDir), 0.0), specularPower);
+
+                //fix for light that shouldnt be visible
+                spec *= max(dot(fragNormal, lightDir),0);
+                    
+
                 specTotal += spec*att;
                 specular += spec*att*lights[i].Color;
 
@@ -94,8 +99,13 @@ void main()
                 vec3 halfwayDir = normalize(lightDir+viewDir);
 
                 float spec = pow(max(dot(norm, halfwayDir), 0.0), specularPower);
+
+                spec *= max(dot(fragNormal, lightDir),0);
+
                 specTotal += spec;
                  specular += spec*lights[i].Color*0.8;
+
+
 
                 break;
             }
@@ -112,7 +122,9 @@ void main()
                 vec3 halfwayDir = normalize(lightDir+viewDir);
 
                 float spec = pow(max(dot(norm, halfwayDir), 0.0), specularPower);
-                
+
+                spec *= max(dot(fragNormal, lightDir),0);
+
                 float spotDot = dot( lightDir, normalize(lights[i].Pos-fragPos)); 
                 if(spotDot > cos(DEG2RADIAN*lights[i].Angle))
                 {
