@@ -114,16 +114,12 @@ std::vector<int> DrawableObject::WholeHierarchyIds()
 
 void DrawableObject::AddChild(DrawableObject *child)
 {   
-    //TODO: needs Id from scene
-
     this->transform->AddChild(child->transform);
     children.push_back(child);
 }
 
 void DrawableObject::RemoveChild(DrawableObject *child)
 {
-    //TODO: needs to return Id to scene
-
     for(auto i=children.begin(); i != children.end(); i++)
     {
         if(*i == child)
@@ -237,6 +233,5 @@ void DrawableObject::DrawAllSceneInstances(Scene* scene)
 
 
  
-//std::map<std::pair<Scene*,Model*>, std::vector<Transform>> DrawableObject::instanceTracker = std::map<std::pair<Scene*,Model*>, std::vector<Transform>>();
 ShaderProgram* DrawableObject::activeShaderProgram = nullptr;
 Model* DrawableObject::activeModel = nullptr; 

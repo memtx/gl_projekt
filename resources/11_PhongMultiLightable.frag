@@ -125,7 +125,6 @@ void main()
                     edgeIntensityMult = (spotDot - cos(lights[i].Angle*DEG2RADIAN)) / (1.0 - cos(lights[i].Angle*DEG2RADIAN));
                     edgeIntensityMult = clamp ( edgeIntensityMult , 0.0 , 1.0);
                 
-                
                     maxAttenuation = max(att, maxAttenuation);
 
                     //diffTotal += diff*att;

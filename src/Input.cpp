@@ -3,7 +3,7 @@
 Application app;
 
 InterractionMode Input::interractionMode = IM_POINT_SELECT;
-CircularBuffer<vec3> Input::clickedPoints = CircularBuffer<vec3>(5);
+CircularBuffer<vec3> Input::clickedPoints = CircularBuffer<vec3>(10);
 
 vec2 Input::prevCursor = vec2(-1);
 float Input::sensitivity = 0.05;
