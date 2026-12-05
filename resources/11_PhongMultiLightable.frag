@@ -78,6 +78,9 @@ void main()
                 vec3 reflectDir = reflect(-lightDir,norm);
 
                 float spec = pow(max(dot(viewDir, reflectDir), 0.0), specularPower);
+                
+                spec *= max(dot(fragNormal, lightDir),0);
+                    
                 specTotal += spec*att;
                 specular += spec*att*lights[i].Color;
 
@@ -94,6 +97,8 @@ void main()
                 vec3 reflectDir = reflect(-lightDir,norm);
 
                 float spec = pow(max(dot(viewDir, reflectDir), 0.0), specularPower);
+                spec *= max(dot(fragNormal, lightDir),0);
+                
                 specTotal += spec;
                  specular += spec*lights[i].Color*0.8;
 
@@ -112,7 +117,8 @@ void main()
                 vec3 reflectDir = reflect(-lightDir,norm);
 
                 float spec = pow(max(dot(viewDir, reflectDir), 0.0), specularPower);
-                
+                spec *= max(dot(fragNormal, lightDir),0);
+
                 float spotDot = dot( lightDir, normalize(lights[i].Pos-fragPos)); 
                 if(spotDot > cos(DEG2RADIAN*lights[i].Angle))
                 {

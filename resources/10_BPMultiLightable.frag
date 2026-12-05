@@ -172,6 +172,8 @@ void main()
         FragColor = texture(texture0, texCoord)*vec4((ambient+diffuse+specular), 1);
     else if(objectColor == vec3(-2)) //vert color
         FragColor = vec4(vertexColor,1) * vec4((ambient+diffuse+specular), 1);
+    else if(objectColor == vec3(-3)) //normal as color
+        FragColor = vec4(norm,1) * vec4((ambient+diffuse+specular), 1);    
     else    //obj color
         FragColor = vec4(objectColor,1) * vec4((ambient+diffuse+specular), 1);
     

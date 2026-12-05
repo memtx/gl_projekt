@@ -144,10 +144,9 @@ void Application::LoadShaders()
 	shaders[S_LAMMULTILIGHTABLE_FRAG]=new Shader(GL_FRAGMENT_SHADER, "resources/11_LamMultiLightable.frag");
 	shaders[S_AMBMULTILIGHTABLE_FRAG]=new Shader(GL_FRAGMENT_SHADER, "resources/11_AmbMultiLightable.frag");
 
-	
 	shaderPrograms[SP_FULLMATS] = 		new ShaderProgram(cam, 2, shaders[S_BASE_FRAG], shaders[S_MATS_VERTEX]);
 	shaderPrograms[SP_FULLMATSNORMAL] = new ShaderProgram(cam, 2, shaders[S_BASE_FRAG], shaders[S_MATSNORMAL_VERTEX]);
-	shaderPrograms[SP_CLOCK] = 			new ShaderProgram(cam, 2, shaders[S_BPDISTANCE_FRAG], shaders[S_CLOCK_VERTEX]);
+	shaderPrograms[SP_CLOCK] = 			new ShaderProgram(cam, 2, shaders[S_BPMULTILIGHTABLE_FRAG], shaders[S_CLOCK_VERTEX]);
 	shaderPrograms[SP_TREESPLIT] = 		new ShaderProgram(cam, 2, shaders[S_BASE_FRAG], shaders[S_TREE_VERTEX]);
 	shaderPrograms[SP_AMBIENT] = 		new ShaderProgram(cam, 2, shaders[S_AMBIENT_FRAG], shaders[S_BPINST_VCOL_VERTEX]);
 	shaderPrograms[SP_DIFFUSE] = 		new ShaderProgram(cam, 2, shaders[S_DIFFUSE_FRAG], shaders[S_LIGHTABLE_VERTEX]);
@@ -200,6 +199,11 @@ void Application::LoadMaterials()
 		->AddProperty("ambientStrength", 1.0f)
 		->AddProperty("objectColor", vec3(0.3));
 	
+	materials[MAT_NORMAL_COLORED] = (new Material())
+		->AddProperty("ambientStrength", 0.3f)
+		->AddProperty("objectColor", vec3(-3));
+	
+
 	materials[MAT_PHONG] = (new Material())
 		->AddProperty("ambientStrength", 0.3f)
 		->AddProperty("objectColor", vec3(0.3f))
@@ -211,12 +215,6 @@ void Application::LoadMaterials()
 		->AddProperty("objectColor", vec3(0.3f))
 		->AddProperty("specularStrength", 1.0f)
 		->AddProperty("specularPower", 1);
-
-	materials[MAT_REFLECTOR] = (new Material()) 	//cool effect, see .frag for details
-		->AddProperty("ambientStrength", 0.3f)
-		->AddProperty("objectColor", vec3(0.3f))
-		->AddProperty("specularStrength", 0.5f)
-		->AddProperty("specularPower", 32);
 
 	materials[MAT_DIFFUSE] = (new Material())
 		->AddProperty("ambientStrength", 0.3f)
@@ -291,7 +289,7 @@ void Application::LoadModels()
 {
 	models[MDL_TRIANGLE] = 	new Model(triangle, sizeof(triangle), 	L_3COORD3NORMAL, 	{}, 					shaderPrograms[SP_FULLMATS]);
 	models[MDL_TREE] = 		new Model(tree, 	sizeof(tree),  	  	L_3COORD3NORMAL, 	{}, 					shaderPrograms[SP_BPTREEINSTANCED], materials[MAT_BPVERTCOLORED]);
-	models[MDL_LOGIN] = 	new Model(vsbLogin, sizeof(vsbLogin), 	L_3COORD3NORMAL, 	{}, 					shaderPrograms[SP_FULLMATS]);
+	models[MDL_LOGIN] = 	new Model(vsbLogin, sizeof(vsbLogin), 	L_3COORD3NORMAL, 	{}, 					shaderPrograms[SP_BPINSTANCED], materials[MAT_NORMAL_COLORED]);
 	models[MDL_BUSHES] = 	new Model(bushes, 	sizeof(bushes),   	L_3COORD3NORMAL, 	{}, 					shaderPrograms[SP_BPINSTANCED], materials[MAT_OBJCOLOR_GREEN]);
 	models[MDL_PLAIN] = 	new Model(plain, 	sizeof(plain),    	L_3COORD3NORMAL, 	{}, 					shaderPrograms[SP_BPINSTANCED], materials[MAT_OBJCOLOR_GREEN]);
 	models[MDL_PLAIN_TEX] = new Model(plainTex, sizeof(plainTex), 	L_3COORD3NORMAL2UV, {textures[TEX_TEST]},	shaderPrograms[SP_BPTEXTURED], materials[MAT_BPTEXTURED]);
@@ -302,7 +300,7 @@ void Application::LoadModels()
 	models[MDL_EARTH] = 	new Model(earth, sizeof(earth), 		L_3COORD3NORMAL3VERTCOLOR,{}, 				shaderPrograms[SP_BLINNPHONG]); 
 	models[MDL_SUN] = 		new Model(sun, sizeof(sun), 			L_3COORD3NORMAL3VERTCOLOR,{}, 				shaderPrograms[SP_AMBIENT], materials[MAT_FULLBRIGHT_VERTCOLORED]);
 	models[MDL_MOON] = 		new Model(moon, sizeof(moon), 			L_3COORD3NORMAL3VERTCOLOR,{}, 				shaderPrograms[SP_BLINNPHONG], materials[MAT_FULLBRIGHT_VERTCOLORED]);
-	models[MDL_CLOCK] = 	new Model(clockModel,sizeof(clockModel),L_3COORD3NORMAL3VERTCOLOR,{}, 				shaderPrograms[SP_CLOCK]);
+	models[MDL_CLOCK] = 	new Model(clockModel,sizeof(clockModel),L_3COORD3NORMAL3VERTCOLOR,{}, 				shaderPrograms[SP_CLOCK], materials[MAT_BPVERTCOLORED]);
 	models[MDL_DINO] = 		new Model(dino, sizeof(dino), 			L_3COORD3NORMAL3VERTCOLOR, {}, 				shaderPrograms[SP_BLINNPHONG]);
 	models[MDL_DINO_TEX] = 	new Model(dinoTex, sizeof(dinoTex), 	L_3COORD3NORMAL2UV, {textures[TEX_DINO_ALBEDO]},		shaderPrograms[SP_BPINSTANCED], materials[MAT_BPTEXTURED]);
 	models[MDL_SUZY_FLAT] = new Model(suziFlat, sizeof(suziFlat), 	L_3COORD3NORMAL, 	{}, 								shaderPrograms[SP_BPINSTANCED], materials[MAT_BPTEXTURED]); 
@@ -362,7 +360,6 @@ void Application::LoadObjects()
 	//======== special transforms ===========
 	controlledTransform = new Transform(vec3(0,0,0), vec3(0,0,0), vec3(1));
 	//controlledTransform->Scale(vec3(0.1));
-	//.Rotate(vec3(-45,0,0));   
 	/*
 	controlledTransform->onChange.Subscribe(
 		[](Transform* t)
@@ -371,6 +368,7 @@ void Application::LoadObjects()
 		}
 	);
 	*/
+
 	//========== objects =============
 
 	for(int i=0; i<5; i++) 
@@ -381,24 +379,32 @@ void Application::LoadObjects()
 
 	for(float i=0; i<30; i++) 
 		scenes[0]->AddObject(new DrawableObject(models[MDL_TREE], Transform(vec3(rand()%200/10.0f-10, 0 ,rand()%200/10.0f-10), vec3(0,rand()%360,0), vec3(2))));
-	for(float i=0; i<70; i++)
+	for(float i=0; i<30; i++)
 		scenes[0]->AddObject(new DrawableObject(models[MDL_BUSHES], Transform(vec3(rand()%200/10.0f-10, 0  ,rand()%200/10.0f-10), vec3(0,rand()%360, 0), vec3(3))));
 
 	scenes[0]->AddObject(new DrawableObject(models[MDL_PLAIN], Transform(vec3(0), vec3(0), vec3(100,1,100))));
 
 	scenes[0]->AddObject(new DrawableObject(models[MDL_CLOCK], Transform(vec3(1,1,1), vec3(45,45,45), vec3(0.5))));
-	scenes[0]->AddObject(new DrawableObject(models[MDL_SUN], controlledTransform));
 	//scenes[0]->AddObject(new DrawableObject(models[MDL_SPHERE], shaderPrograms[SP_FULLMATSNORMAL], Transform(vec3(10,0,0))));
 	//scenes[0]->AddObject(new DrawableObject(models[MDL_SPHERE], shaderPrograms[SP_FULLMATSNORMAL], Transform(vec3(0,10,0))));
 	//scenes[0]->AddObject(new DrawableObject(models[MDL_SPHERE], shaderPrograms[SP_FULLMATSNORMAL], Transform(vec3(0,0,10))));
-	scenes[0]->AddObject(new DrawableObject(models[MDL_DINO], Transform(vec3(6,-3,5),vec3(0,80,0), vec3(8)) ));
-//===============================
+	scenes[0]->AddObject(new DrawableObject(models[MDL_DINO_TEX], Transform(vec3(6,-3,5),vec3(0,80,0), vec3(8)) ));
+
+	auto sc0Sun = new DrawableObject(models[MDL_SUN], controlledTransform);
+	scenes[0]->AddObject(sc0Sun);
+
+	auto sun0Light = new Light(vec3(0),vec3(0), LIGHT_POINT, vec3(0.5,0.5, 0.0001));
+	
+	sun0Light->BindToTransformable(sc0Sun->transform);
+	scenes[0]->AddLight(sun0Light);
+
+	//===============================
 	auto sc1Sun = new DrawableObject(models[MDL_SUN], controlledTransform);
 	scenes[1]->AddObject(sc1Sun);
 
-	auto sunLight = new Light(vec3(0),vec3(0), LIGHT_POINT, vec3(0.5,0.5, 0.0001));
-	sunLight->BindToTransformable(sc1Sun->transform);
-	scenes[1]->AddLight(sunLight);
+	auto sun1Light = new Light(vec3(0),vec3(0), LIGHT_POINT, vec3(0.5,0.5, 0.0001));
+	sun1Light->BindToTransformable(sc1Sun->transform);
+	scenes[1]->AddLight(sun1Light);
 
 	scenes[1]->AddObject(new DrawableObject(models[MDL_SPHERE], Transform(vec3(2,0,0), vec3(0,180,0)))); //right
 	scenes[1]->AddObject(new DrawableObject(models[MDL_SPHERE_PH], Transform(vec3(-2,0,0), vec3(0,180,0)))); //left
@@ -462,7 +468,7 @@ void Application::LoadObjects()
 		scenes[3]->AddLight(fireflight);
 	}
 	
-	for(float i=0; i<30; i++) 
+	for(float i=0; i<0; i++) 
 		scenes[3]->AddObject(new DrawableObject(models[MDL_TREE], Transform(vec3(rand()%400/10.0f-20, 0 ,rand()%400/10.0f-20), vec3(0,rand()%360,0), vec3(2)), {}, scenes[3]));
 
 	/*
@@ -476,6 +482,7 @@ void Application::LoadObjects()
 	scenes[3]->AddLight(dirLight);
 	//dirLight->BindToTransformable(DirLightObj->transform);
 	*/
+
 
 	scenes[3]->AddObject(new DrawableObject(models[MDL_JOOMBA], controlledTransform ));
 
