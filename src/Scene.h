@@ -28,6 +28,7 @@ private:
     
 public:
     std::map<Model*, std::vector<Transform*>> instances;
+    std::map<Model*, int> instanceIds;
 
     Scene();
     ~Scene();

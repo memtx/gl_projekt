@@ -7,6 +7,7 @@ Scene::Scene()
     objects = std::vector<DrawableObject*>();
     lights = std::vector<Light*>();
     instances = std::map<Model*, std::vector<Transform*>>();
+    instanceIds = std::map<Model*, int>();
     skybox = nullptr;
 
     availableObjectIds = std::vector<int>();
@@ -78,6 +79,30 @@ void Scene::DeleteObject(int id)
     if(objects.back()->GetID() == id)
         obj = objects.back();
 
+    for(auto ins : instanceIds)
+    {
+        if(ins.second == id)
+        {
+            for(auto in : instances[ins.first])
+            {
+                //objects.erase(std::find(objects.begin(), objects.back(), in))
+                auto obc = std::vector<DrawableObject*>(objects);
+                for(auto ob : obc)
+                {
+                    if(ob->transform == in)
+                    {
+                        objects.erase(std::find(objects.begin(), objects.end(), ob));
+                        break;
+                    }
+                }
+                delete in;
+            }
+            instances.erase(ins.first);
+            instanceIds.erase(ins.first);
+            return;
+        }
+    }
+
     if(skybox != nullptr && skybox->GetID() == id)
     {
         availableObjectIds.push_back(id);
@@ -85,6 +110,7 @@ void Scene::DeleteObject(int id)
         skybox = nullptr;
         return;
     }
+
     if(obj == nullptr)
     {
         logger.FatalError("deleting unavailable object!");

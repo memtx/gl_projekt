@@ -17,7 +17,6 @@ Model::Model(const float *data, int sizeOfData, ModelDataLayout modelDataLayout,
 	glGenVertexArrays(1, &VAO); //generate the VAO
 	glBindVertexArray(VAO); //bind the VAO
 
-
     //bufer for instance model matrices
     glGenBuffers(1, &InstVBO);
     //glBindBuffer(GL_ARRAY_BUFFER, InstVBO);
@@ -26,7 +25,6 @@ Model::Model(const float *data, int sizeOfData, ModelDataLayout modelDataLayout,
     //float arrTest[16] = {1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1};//{1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
     //glBufferData(GL_ARRAY_BUFFER, sizeof(mat4)*MAX_INSTANCES, &arrTest[0], GL_STATIC_DRAW);
     //glBindBuffer(GL_ARRAY_BUFFER, 0);
-
     
     //instance attributes (currently just a mat4 divided into 4*vec4)
     glEnableVertexAttribArray(4); //location one higher in case I need to add model data layout with 4 attributes

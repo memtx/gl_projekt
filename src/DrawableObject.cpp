@@ -221,6 +221,10 @@ void DrawableObject::DrawAllSceneInstances(Scene* scene)
         
             if(in.second.size() > 0)
             {
+                if(scene->instanceIds.find(m) == scene->instanceIds.end())
+                    scene->instanceIds[m] = scene->GetNextAvailableId();
+
+                glStencilFunc(GL_ALWAYS, scene->instanceIds[m], 0xFF);
                 glDrawArraysInstanced(m->gl_drawType, 0, m->dataSize, in.second.size());
                 logger.countDraws++;
             }
@@ -229,9 +233,6 @@ void DrawableObject::DrawAllSceneInstances(Scene* scene)
         }
     }
 }
-
-
-
  
 ShaderProgram* DrawableObject::activeShaderProgram = nullptr;
 Model* DrawableObject::activeModel = nullptr; 

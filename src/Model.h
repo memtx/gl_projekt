@@ -31,7 +31,7 @@ public:
     const ModelDataLayout modelLayout;
     const size_t dataSize;
     std::vector<AbstractTexture*> textures;
-    
+
     ShaderProgram *shaderProgram;
     Material *material;
 
